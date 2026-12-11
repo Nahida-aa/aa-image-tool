@@ -1,0 +1,7 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@aa/ui/styles.css";
+
+/* Classes live in the UI package sources, outside the app root. */
+@source "../../../ui/src";
+@source "./";

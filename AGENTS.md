@@ -1,0 +1,68 @@
+# AGENTS.md
+
+## 本地相关仓库
+
+见 `CLAUDE.local.md`（仅本机，已被 `.gitignore` 忽略）：
+
+- `/home/aa/repos/studio_ls/tool/`
+- `/home/aa/repos/ai_ls/vision-lab/`
+
+## 技术栈
+
+- **Solid 2**（`solid-js@2.x` + `@solidjs/web`，不是 Solid 1）
+- **TanStack Router**（`@tanstack/solid-router@2.0.0-rc`，文件路由）
+- **ui-sdk**（`@ui-sdk/core` + `@ui-sdk/solid`）提供无样式行为层
+- **Tailwind CSS v4** + 语义 CSS 变量做主题
+- 包管理器：`bun`；类型检查：`tsgo`
+
+## 目录
+
+```
+packages/
+├─ ui/            @aa/ui  可复用多主题组件库（主题、token、组件）
+└─ apps/web/      @aa/web TanStack Router 应用（画廊页）
+```
+
+## 命令
+
+```bash
+bun install
+bun run dev         # 启动 web（端口 9100）
+bun run typecheck   # 所有包 tsgo --noEmit
+bun run build
+```
+
+## ui-sdk 使用约定
+
+- 使用 ui-sdk 前先读安装包内文档：
+  `node_modules/@ui-sdk/solid/docs/llms.txt`
+  以及 `node_modules/@ui-sdk/solid/docs/core.md`（按标题搜索）。
+- 组件从各自入口导入，如 `@ui-sdk/solid/dialog`，不要从根入口导入。
+- `@ui-sdk/core/layer.css` 必须在全局样式最上方、`@import "tailwindcss"` 之前导入。
+- Vite 需配置 `optimizeDeps.exclude: ["@ui-sdk/core"]`，避免 core 被预先打包成两份。
+- ui-sdk 组件自带的 `data-slot` / `data-*` 状态属性用于样式，不要覆盖 `data-slot`。
+
+## 主题约定
+
+主题由四个互相独立的维度组成，每个维度只负责自己的 token：
+
+| 维度        | 属性               | 作用                                                                 |
+| ----------- | ------------------ | -------------------------------------------------------------------- |
+| Palette     | `data-palette`     | 颜色（Neutral / Catppuccin / Bilibili）                              |
+| Style       | `data-style`       | 圆角、边框、阴影、表面填充（Minimal / Soft / Neo-Brutalism / Glass） |
+| Personality | `data-personality` | 动效、装饰、交互反馈、文案语气                                       |
+| Mode        | `data-mode`        | `light` / `dark` / `system`（`color-scheme` + `light-dark()`）       |
+
+- `flavor`（`data-flavor`）是 Catppuccin 的内部选项，只影响深色模式。
+- 新增主题只改 `packages/ui/src/theme/themes.ts`（数据）和
+  `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
+- 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
+  `--border-width` / `--card-shadow` / `--motion-*` / `--press-scale` 等）。
+- 首屏脚本在 `packages/apps/web/index.html`，键名与
+  `packages/ui/src/theme/preferences.ts` 保持一致。
+
+## 工程约定
+
+- 类型安全优先，避免 `any` / 无谓的类型断言。
+- Solid 中不要解构 props（会丢失响应性），用 `splitProps`。
+- 默认自行提交，不主动 push。
