@@ -13,7 +13,7 @@
 - **TanStack Router**（`@tanstack/solid-router@2.0.0-rc`，文件路由）
 - **ui-sdk**（`@ui-sdk/core` + `@ui-sdk/solid`）提供无样式行为层
 - **Tailwind CSS v4** + 语义 CSS 变量做主题
-- 包管理器：`bun`；类型检查：`tsgo`
+- 包管理器：`bun`；类型检查：`tsc`（TypeScript 7 stable）
 
 ## 目录
 
@@ -28,7 +28,7 @@ packages/
 ```bash
 bun install
 bun run dev         # 启动 web（端口 9100）
-bun run typecheck   # 所有包 tsgo --noEmit
+bun run typecheck   # 所有包 tsc --noEmit
 bun run build
 ```
 
@@ -58,13 +58,18 @@ bun run build
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
   `--border-width` / `--card-shadow` / `--control-shadow-hover` /
-  `--control-shadow-pressed` / `--lift-translate` / `--press-translate` /
-  `--motion-*` / `--press-scale` 等）。
-- 悬停与按压都遵循「面动、底不动」：`.liftable` 让面往左上抬
-  （`--lift-translate`），阴影偏移同步增大（`--control-shadow-hover` /
+  `--control-shadow-pressed` / `--lift-x` / `--lift-y` / `--press-x` /
+  `--press-y` / `--motion-*` / `--press-scale` 等）。
+- 悬停与按压遵循「面动、底不动」：`.liftable` 让面往左上抬（`--lift-x` /
+  `--lift-y`），阴影偏移同步增大（`--control-shadow-hover` /
   `--card-shadow-hover`）；`.pressable` / `.pressable-card` 让面往右下压，
   阴影收窄到 `--control-shadow-pressed` / `--card-shadow-pressed`。
-  两者都保证阴影外沿（即下层板的右下角）绝对不动。
+  位移量 = 阴影偏移变化量的相反数，所以「位置 + 偏移」恒定，底板右下角
+  在任何一帧都不动。
+- 位移用 `top`/`left` 而不是 `translate`：transform 在合成器上跑，阴影在
+  主线程绘制，两者可能差一帧，硬边就会抖；布局和绘制在同一帧解析。
+- 阴影必须始终是 Tailwind 的 5 层结构（4 个 ring 槽 + 表面阴影）。用 1 层
+  值覆盖 5 层值会让 Chrome 把第 N 层和第 N 层交叉淡入淡出，看起来像闪烁。
 - Style 决定几何（位移、阴影偏移），Personality 决定时长、缓动与
   `--press-scale`；硬阴影风格用 `--press-scale-style: 0` 关掉缩放。
 - 首屏脚本在 `packages/apps/web/index.html`，键名与

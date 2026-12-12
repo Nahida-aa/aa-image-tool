@@ -7,7 +7,7 @@
     "dev": "vite dev --port 9100",
     "build": "vite build",
     "preview": "vite preview --port 9100",
-    "typecheck": "tsgo --noEmit"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@aa/ui": "workspace:*",

@@ -10,7 +10,7 @@ TanStack Router 应用。
 - **ui-sdk**（`@ui-sdk/core` + `@ui-sdk/solid`）：无样式行为层，负责焦点、
   键盘、ARIA 与浮层定位
 - **Tailwind CSS v4** + 语义 CSS 变量
-- **Bun** workspaces，**tsgo** 类型检查
+- **Bun** workspaces，**TypeScript 7**（`tsc`）类型检查
 
 ## 目录
 

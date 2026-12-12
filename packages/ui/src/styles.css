@@ -133,15 +133,18 @@
   --popover-fill: var(--popover);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   --card-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  --input-shadow: none;
-  --surface-blur: 0px;
-  --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
-  --press-translate: 0 1px;
-  --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
-  --press-card-translate: 0 1px;
   --control-shadow-hover: 0 2px 5px rgb(0 0 0 / 0.12);
   --card-shadow-hover: 0 2px 6px rgb(0 0 0 / 0.12);
-  --lift-translate: 0 -1px;
+  --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
+  --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
+  --input-shadow: none;
+  --surface-blur: 0px;
+  --lift-x: 0px;
+  --lift-y: -1px;
+  --press-x: 0px;
+  --press-y: 1px;
+  --press-card-x: 0px;
+  --press-card-y: 1px;
   --press-scale-style: 1;
 
   --motion-fast: 140ms;
@@ -318,15 +321,18 @@
   --popover-fill: var(--popover);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   --card-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  --input-shadow: none;
-  --surface-blur: 0px;
-  --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
-  --press-translate: 0 1px;
-  --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
-  --press-card-translate: 0 1px;
   --control-shadow-hover: 0 2px 5px rgb(0 0 0 / 0.12);
   --card-shadow-hover: 0 2px 6px rgb(0 0 0 / 0.12);
-  --lift-translate: 0 -1px;
+  --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
+  --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
+  --input-shadow: none;
+  --surface-blur: 0px;
+  --lift-x: 0px;
+  --lift-y: -1px;
+  --press-x: 0px;
+  --press-y: 1px;
+  --press-card-x: 0px;
+  --press-card-y: 1px;
   --press-scale-style: 1;
 }
 
@@ -339,15 +345,18 @@
   --popover-fill: var(--popover);
   --control-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
   --card-shadow: 0 16px 40px -20px rgb(0 0 0 / 0.35);
-  --input-shadow: none;
-  --surface-blur: 0px;
-  --control-shadow-pressed: 0 5px 14px -8px rgb(0 0 0 / 0.3);
-  --press-translate: 0 1px;
-  --card-shadow-pressed: 0 14px 32px -18px rgb(0 0 0 / 0.3);
-  --press-card-translate: 0 2px;
   --control-shadow-hover: 0 8px 24px -8px rgb(0 0 0 / 0.35);
   --card-shadow-hover: 0 18px 46px -20px rgb(0 0 0 / 0.35);
-  --lift-translate: 0 -2px;
+  --control-shadow-pressed: 0 5px 14px -8px rgb(0 0 0 / 0.3);
+  --card-shadow-pressed: 0 14px 32px -18px rgb(0 0 0 / 0.3);
+  --input-shadow: none;
+  --surface-blur: 0px;
+  --lift-x: 0px;
+  --lift-y: -2px;
+  --press-x: 0px;
+  --press-y: 1px;
+  --press-card-x: 0px;
+  --press-card-y: 2px;
   --press-scale-style: 1;
 }
 
@@ -360,19 +369,21 @@
   --popover-fill: var(--popover);
   --control-shadow: 3px 3px 0 0 var(--foreground);
   --card-shadow: 5px 5px 0 0 var(--foreground);
-  --input-shadow: 2px 2px 0 0 var(--foreground);
-  --surface-blur: 0px;
-  /* The surface moves by the offset the shadow gives up, so the base plate
-     stays put and the exposed edge thins from 3px to 1px. */
-  --control-shadow-pressed: 1px 1px 0 0 var(--foreground);
-  --press-translate: 2px 2px;
-  --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
-  --press-card-translate: 2px 2px;
-  /* Lifting and pressing both move the face; the shadow offset grows or
-     shrinks by the same amount so the base plate never moves. */
   --control-shadow-hover: 5px 5px 0 0 var(--foreground);
   --card-shadow-hover: 7px 7px 0 0 var(--foreground);
-  --lift-translate: -2px -2px;
+  --control-shadow-pressed: 1px 1px 0 0 var(--foreground);
+  --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
+  --input-shadow: 2px 2px 0 0 var(--foreground);
+  --surface-blur: 0px;
+  /* The face travels these distances while the shadow offset grows or
+     shrinks by the same amount, so the base never moves and only the
+     exposed edge changes (5px on hover, 1px pressed). */
+  --lift-x: -2px;
+  --lift-y: -2px;
+  --press-x: 2px;
+  --press-y: 2px;
+  --press-card-x: 2px;
+  --press-card-y: 2px;
   /* A hard edge reads as two stacked plates; squeezing them would break the
      illusion, so this style turns the personality squeeze off and slides. */
   --press-scale-style: 0;
@@ -387,15 +398,18 @@
   --popover-fill: color-mix(in oklab, var(--popover) 84%, transparent);
   --control-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.4);
   --card-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.45);
-  --input-shadow: none;
-  --surface-blur: 14px;
-  --control-shadow-pressed: 0 5px 16px -10px rgb(0 0 0 / 0.35);
-  --press-translate: 0 1px;
-  --card-shadow-pressed: 0 10px 34px -12px rgb(0 0 0 / 0.35);
-  --press-card-translate: 0 2px;
   --control-shadow-hover: 0 8px 26px -10px rgb(0 0 0 / 0.42);
   --card-shadow-hover: 0 14px 48px -12px rgb(0 0 0 / 0.45);
-  --lift-translate: 0 -2px;
+  --control-shadow-pressed: 0 5px 16px -10px rgb(0 0 0 / 0.35);
+  --card-shadow-pressed: 0 10px 34px -12px rgb(0 0 0 / 0.35);
+  --input-shadow: none;
+  --surface-blur: 14px;
+  --lift-x: 0px;
+  --lift-y: -2px;
+  --press-x: 0px;
+  --press-y: 1px;
+  --press-card-x: 0px;
+  --press-card-y: 2px;
   --press-scale-style: 1;
 }
 
@@ -403,56 +417,89 @@
 /* Press                                                              */
 /* ------------------------------------------------------------------ */
 
-/* Style supplies the press geometry (how far the surface slides and how far
-   its shadow collapses); personality supplies the timing and the squeeze.
-   `translate` and `scale` are separate properties, so the slide and the scale
-   compose without fighting the hover lift.
+/* Hover and press move the face, never the base. The surface's travel and its
+   shadow offset change by the same amount in opposite directions, so
+   `position + offset` stays constant and the base plate's bottom-right corner
+   never moves — only the exposed edge grows (hover) or thins (press).
 
-   `.pressable.liftable:hover` and `.pressable.pressable:active` have the same
-   specificity, so order decides: the press rules come last and win while the
-   pointer is down. The doubled class keeps any `hover:translate-*` utility
-   (0,2,0, emitted later in the utilities layer) from stealing the slide. */
+   The movement uses `top`/`left` rather than `translate` on purpose. A
+   transform is animated on the compositor while the shadow is painted on the
+   main thread, so mid-transition they can come from different frames and the
+   hard edge visibly trembles. Layout and paint resolve together in one frame,
+   so the sum is exact on every frame.
+
+   The shadow is always Tailwind's five-layer list (four ring slots plus the
+   surface shadow) in every state. Overriding a 5-layer box-shadow with a
+   1-layer one makes Chrome pair layer N of one list with layer N of the other
+   and cross-fade them, which reads as the base flickering mid-move.
+
+   Style owns the geometry (`--lift-*`, `--press-*`, `--*-shadow-*`);
+   personality owns timing and the squeeze. */
 @layer utilities {
-  .pressable {
-    transition-property:
-      translate, scale, rotate, box-shadow, background-color, color, border-color;
-    transition-duration: var(--motion-fast);
-    transition-timing-function: var(--motion-ease);
-  }
-
-  /* Same idea for surfaces that sit on the card shadow instead of the
-     control shadow. */
+  .pressable,
   .pressable-card {
+    position: relative;
+    top: 0;
+    left: 0;
     transition-property:
-      translate, scale, rotate, box-shadow, background-color, color, border-color;
+      top, left, scale, rotate, box-shadow, background-color, color, border-color;
     transition-duration: var(--motion-fast);
     transition-timing-function: var(--motion-ease);
   }
 
-  /* A liftable surface rides on its base: the face moves up-left, the shadow
-     offset grows by exactly that much, so the base stays where it is. */
+  .pressable.shadow-control,
+  .pressable-card.shadow-card {
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--surface-shadow);
+  }
+
+  .pressable.shadow-control {
+    --surface-shadow: var(--control-shadow);
+  }
+
+  .pressable-card.shadow-card {
+    --surface-shadow: var(--card-shadow);
+  }
+
   @media (hover: hover) {
-    .pressable.liftable:hover {
-      translate: var(--lift-translate);
-      box-shadow: var(--control-shadow-hover);
+    .pressable.liftable:hover,
+    .pressable-card.liftable-card:hover {
+      top: var(--lift-y);
+      left: var(--lift-x);
     }
 
-    .pressable-card.liftable-card:hover {
-      translate: var(--lift-translate);
-      box-shadow: var(--card-shadow-hover);
+    .pressable.shadow-control.liftable:hover {
+      --surface-shadow: var(--control-shadow-hover);
+    }
+
+    .pressable-card.shadow-card.liftable-card:hover {
+      --surface-shadow: var(--card-shadow-hover);
     }
   }
 
+  /* Same specificity as the hover rules, so order decides: the press wins
+     while the pointer is down. The doubled class keeps a later
+     `hover:translate-*` utility from stealing the movement. */
   .pressable.pressable:active {
-    translate: var(--press-translate);
-    box-shadow: var(--control-shadow-pressed);
+    top: var(--press-y);
+    left: var(--press-x);
     scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
+  }
+
+  .pressable.pressable.shadow-control:active {
+    --surface-shadow: var(--control-shadow-pressed);
   }
 
   .pressable-card.pressable-card:active {
-    translate: var(--press-card-translate);
-    box-shadow: var(--card-shadow-pressed);
+    top: var(--press-card-y);
+    left: var(--press-card-x);
     scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
+  }
+
+  .pressable-card.pressable-card.shadow-card:active {
+    --surface-shadow: var(--card-shadow-pressed);
   }
 }
 

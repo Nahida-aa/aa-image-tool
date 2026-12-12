@@ -23,10 +23,10 @@ export const buttonVariants = cva(
         outline:
           "border-[color:var(--input)] bg-background hover:bg-accent hover:text-accent-foreground liftable",
         ghost:
-          "border-transparent bg-transparent shadow-none hover:bg-accent hover:text-accent-foreground [--control-shadow-pressed:none] [--press-translate:0px_0px]",
+          "border-transparent bg-transparent shadow-none hover:bg-accent hover:text-accent-foreground [--press-x:0px] [--press-y:0px]",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 liftable",
-        link: "border-transparent bg-transparent text-primary shadow-none underline-offset-4 hover:underline [--control-shadow-pressed:none] [--press-translate:0px_0px]",
+        link: "border-transparent bg-transparent text-primary shadow-none underline-offset-4 hover:underline [--press-x:0px] [--press-y:0px]",
       },
       size: {
         sm: "h-8 px-3 text-xs",
