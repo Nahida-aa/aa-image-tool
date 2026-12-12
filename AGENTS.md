@@ -57,11 +57,16 @@ bun run build
 - 新增主题只改 `packages/ui/src/theme/themes.ts`（数据）和
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
-  `--border-width` / `--card-shadow` / `--control-shadow-pressed` /
-  `--press-translate` / `--motion-*` / `--press-scale` 等）。
-- 按压效果由 `.pressable` / `.pressable-card` 提供：Style 决定面板滑动的
-  距离与阴影收缩量（`--press-translate` / `--press-card-translate`），
-  Personality 决定时长、缓动与 `--press-scale`。
+  `--border-width` / `--card-shadow` / `--control-shadow-hover` /
+  `--control-shadow-pressed` / `--lift-translate` / `--press-translate` /
+  `--motion-*` / `--press-scale` 等）。
+- 悬停与按压都遵循「面动、底不动」：`.liftable` 让面往左上抬
+  （`--lift-translate`），阴影偏移同步增大（`--control-shadow-hover` /
+  `--card-shadow-hover`）；`.pressable` / `.pressable-card` 让面往右下压，
+  阴影收窄到 `--control-shadow-pressed` / `--card-shadow-pressed`。
+  两者都保证阴影外沿（即下层板的右下角）绝对不动。
+- Style 决定几何（位移、阴影偏移），Personality 决定时长、缓动与
+  `--press-scale`；硬阴影风格用 `--press-scale-style: 0` 关掉缩放。
 - 首屏脚本在 `packages/apps/web/index.html`，键名与
   `packages/ui/src/theme/preferences.ts` 保持一致。
 

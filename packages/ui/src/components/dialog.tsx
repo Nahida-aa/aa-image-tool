@@ -18,7 +18,7 @@ export function DialogTrigger(props: ComponentProps<typeof UiDialogTrigger>) {
     <UiDialogTrigger
       {...rest}
       class={cn(
-        "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] border-input bg-background px-4 text-sm font-medium shadow-input pressable",
+        "inline-flex h-9 items-center justify-center gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] border-input bg-background px-4 text-sm font-medium shadow-control pressable liftable",
         "hover:bg-accent hover:text-accent-foreground",
         props.class,
       )}
@@ -82,7 +82,7 @@ export function DialogClose(props: ComponentProps<typeof UiDialogClose>) {
     <UiDialogClose
       {...rest}
       class={cn(
-        "inline-flex h-9 items-center justify-center rounded-[var(--control-radius)] border-[length:var(--border-width)] border-input bg-background px-4 text-sm font-medium shadow-input pressable",
+        "inline-flex h-9 items-center justify-center rounded-[var(--control-radius)] border-[length:var(--border-width)] border-input bg-background px-4 text-sm font-medium shadow-control pressable liftable",
         "hover:bg-accent hover:text-accent-foreground",
         props.class,
       )}

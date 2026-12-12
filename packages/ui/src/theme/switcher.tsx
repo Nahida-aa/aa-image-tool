@@ -33,9 +33,9 @@ function Option(props: {
       disabled={props.disabled}
       aria-pressed={props.active ? "true" : "false"}
       class={cn(
-        "relative flex flex-col gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] p-3 text-left pressable",
+        "relative flex flex-col gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] p-3 text-left shadow-control pressable liftable",
         props.active
-          ? "border-primary bg-primary/10 text-foreground shadow-control"
+          ? "border-primary bg-primary/10 text-foreground"
           : "border-border bg-card/40 hover:bg-accent/60",
         props.disabled && "cursor-not-allowed opacity-45",
       )}

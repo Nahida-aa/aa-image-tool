@@ -139,6 +139,9 @@
   --press-translate: 0 1px;
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --press-card-translate: 0 1px;
+  --control-shadow-hover: 0 2px 5px rgb(0 0 0 / 0.12);
+  --card-shadow-hover: 0 2px 6px rgb(0 0 0 / 0.12);
+  --lift-translate: 0 -1px;
   --press-scale-style: 1;
 
   --motion-fast: 140ms;
@@ -146,8 +149,6 @@
   --motion-slow: 360ms;
   --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --press-scale: 0.97;
-  --hover-lift: -1px;
-  --hover-rotate: 0deg;
   --decor-opacity: 0.18;
   --decor-blur: 56px;
 }
@@ -323,6 +324,9 @@
   --press-translate: 0 1px;
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --press-card-translate: 0 1px;
+  --control-shadow-hover: 0 2px 5px rgb(0 0 0 / 0.12);
+  --card-shadow-hover: 0 2px 6px rgb(0 0 0 / 0.12);
+  --lift-translate: 0 -1px;
   --press-scale-style: 1;
 }
 
@@ -337,10 +341,13 @@
   --card-shadow: 0 16px 40px -20px rgb(0 0 0 / 0.35);
   --input-shadow: none;
   --surface-blur: 0px;
-  --control-shadow-pressed: 0 1px 4px -4px rgb(0 0 0 / 0.3);
+  --control-shadow-pressed: 0 5px 14px -8px rgb(0 0 0 / 0.3);
   --press-translate: 0 1px;
-  --card-shadow-pressed: 0 4px 12px -12px rgb(0 0 0 / 0.3);
+  --card-shadow-pressed: 0 14px 32px -18px rgb(0 0 0 / 0.3);
   --press-card-translate: 0 2px;
+  --control-shadow-hover: 0 8px 24px -8px rgb(0 0 0 / 0.35);
+  --card-shadow-hover: 0 18px 46px -20px rgb(0 0 0 / 0.35);
+  --lift-translate: 0 -2px;
   --press-scale-style: 1;
 }
 
@@ -361,6 +368,11 @@
   --press-translate: 2px 2px;
   --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
   --press-card-translate: 2px 2px;
+  /* Lifting and pressing both move the face; the shadow offset grows or
+     shrinks by the same amount so the base plate never moves. */
+  --control-shadow-hover: 5px 5px 0 0 var(--foreground);
+  --card-shadow-hover: 7px 7px 0 0 var(--foreground);
+  --lift-translate: -2px -2px;
   /* A hard edge reads as two stacked plates; squeezing them would break the
      illusion, so this style turns the personality squeeze off and slides. */
   --press-scale-style: 0;
@@ -377,10 +389,13 @@
   --card-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.45);
   --input-shadow: none;
   --surface-blur: 14px;
-  --control-shadow-pressed: 0 2px 8px -8px rgb(0 0 0 / 0.35);
+  --control-shadow-pressed: 0 5px 16px -10px rgb(0 0 0 / 0.35);
   --press-translate: 0 1px;
-  --card-shadow-pressed: 0 4px 14px -12px rgb(0 0 0 / 0.35);
-  --press-card-translate: 0 1px;
+  --card-shadow-pressed: 0 10px 34px -12px rgb(0 0 0 / 0.35);
+  --press-card-translate: 0 2px;
+  --control-shadow-hover: 0 8px 26px -10px rgb(0 0 0 / 0.42);
+  --card-shadow-hover: 0 14px 48px -12px rgb(0 0 0 / 0.45);
+  --lift-translate: 0 -2px;
   --press-scale-style: 1;
 }
 
@@ -393,21 +408,16 @@
    `translate` and `scale` are separate properties, so the slide and the scale
    compose without fighting the hover lift.
 
-   The pressed selectors double the class: `hover:translate-y-*` lands later
-   in the utilities layer and sets the same `translate` property, so equal
-   specificity would let the hover lift win while pressing. */
+   `.pressable.liftable:hover` and `.pressable.pressable:active` have the same
+   specificity, so order decides: the press rules come last and win while the
+   pointer is down. The doubled class keeps any `hover:translate-*` utility
+   (0,2,0, emitted later in the utilities layer) from stealing the slide. */
 @layer utilities {
   .pressable {
     transition-property:
       translate, scale, rotate, box-shadow, background-color, color, border-color;
     transition-duration: var(--motion-fast);
     transition-timing-function: var(--motion-ease);
-  }
-
-  .pressable.pressable:active {
-    translate: var(--press-translate);
-    box-shadow: var(--control-shadow-pressed);
-    scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
   }
 
   /* Same idea for surfaces that sit on the card shadow instead of the
@@ -417,6 +427,26 @@
       translate, scale, rotate, box-shadow, background-color, color, border-color;
     transition-duration: var(--motion-fast);
     transition-timing-function: var(--motion-ease);
+  }
+
+  /* A liftable surface rides on its base: the face moves up-left, the shadow
+     offset grows by exactly that much, so the base stays where it is. */
+  @media (hover: hover) {
+    .pressable.liftable:hover {
+      translate: var(--lift-translate);
+      box-shadow: var(--control-shadow-hover);
+    }
+
+    .pressable-card.liftable-card:hover {
+      translate: var(--lift-translate);
+      box-shadow: var(--card-shadow-hover);
+    }
+  }
+
+  .pressable.pressable:active {
+    translate: var(--press-translate);
+    box-shadow: var(--control-shadow-pressed);
+    scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
   }
 
   .pressable-card.pressable-card:active {
@@ -437,8 +467,6 @@
   --motion-slow: 360ms;
   --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --press-scale: 0.97;
-  --hover-lift: -1px;
-  --hover-rotate: 0deg;
   --decor-opacity: 0.18;
   --decor-blur: 56px;
 }
@@ -449,8 +477,6 @@
   --motion-slow: 340ms;
   --motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
   --press-scale: 0.94;
-  --hover-lift: -1px;
-  --hover-rotate: -1deg;
   --decor-opacity: 0.32;
   --decor-blur: 64px;
 }
@@ -461,8 +487,6 @@
   --motion-slow: 200ms;
   --motion-ease: ease-out;
   --press-scale: 1;
-  --hover-lift: 0px;
-  --hover-rotate: 0deg;
   --decor-opacity: 0;
   --decor-blur: 0px;
 }
@@ -473,8 +497,6 @@
   --motion-slow: 520ms;
   --motion-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --press-scale: 0.985;
-  --hover-lift: -1px;
-  --hover-rotate: 0deg;
   --decor-opacity: 0.16;
   --decor-blur: 72px;
 }
@@ -485,8 +507,6 @@
   --motion-slow: 420ms;
   --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --press-scale: 0.96;
-  --hover-lift: -2px;
-  --hover-rotate: 0deg;
   --decor-opacity: 0.28;
   --decor-blur: 60px;
 }
@@ -497,8 +517,6 @@
   --motion-slow: 160ms;
   --motion-ease: cubic-bezier(0.4, 0, 0.6, 1);
   --press-scale: 0.96;
-  --hover-lift: 0px;
-  --hover-rotate: 0deg;
   --decor-opacity: 0.22;
   --decor-blur: 48px;
 }
@@ -509,8 +527,6 @@
     --motion-base: 0ms;
     --motion-slow: 0ms;
     --press-scale: 1;
-    --hover-lift: 0px;
-    --hover-rotate: 0deg;
   }
 }
 
