@@ -390,32 +390,36 @@
 
 /* Style supplies the press geometry (how far the surface slides and how far
    its shadow collapses); personality supplies the timing and the squeeze.
-   `translate` and `scale` are separate properties, so the slide and the
-   scale compose without fighting the hover lift. */
-@utility pressable {
-  transition-property:
-    translate, scale, rotate, box-shadow, background-color, color, border-color;
-  transition-duration: var(--motion-fast);
-  transition-timing-function: var(--motion-ease);
+   `translate` and `scale` are separate properties, so the slide and the scale
+   compose without fighting the hover lift.
 
-  /* `&&` outranks `hover:translate-y-*`, which Tailwind emits after custom
-     utilities; without it the hover lift wins and the face never moves. */
-  &&:active {
+   The pressed selectors double the class: `hover:translate-y-*` lands later
+   in the utilities layer and sets the same `translate` property, so equal
+   specificity would let the hover lift win while pressing. */
+@layer utilities {
+  .pressable {
+    transition-property:
+      translate, scale, rotate, box-shadow, background-color, color, border-color;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease);
+  }
+
+  .pressable.pressable:active {
     translate: var(--press-translate);
     box-shadow: var(--control-shadow-pressed);
     scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
   }
-}
 
-/* Same idea for surfaces that sit on the card shadow instead of the control
-   shadow: the card slides by the offset its own base gives up. */
-@utility pressable-card {
-  transition-property:
-    translate, scale, rotate, box-shadow, background-color, color, border-color;
-  transition-duration: var(--motion-fast);
-  transition-timing-function: var(--motion-ease);
+  /* Same idea for surfaces that sit on the card shadow instead of the
+     control shadow. */
+  .pressable-card {
+    transition-property:
+      translate, scale, rotate, box-shadow, background-color, color, border-color;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: var(--motion-ease);
+  }
 
-  &&:active {
+  .pressable-card.pressable-card:active {
     translate: var(--press-card-translate);
     box-shadow: var(--card-shadow-pressed);
     scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
