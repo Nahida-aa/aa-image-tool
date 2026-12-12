@@ -72,6 +72,35 @@
 :root {
   color-scheme: light dark;
 
+  /*
+   * ui-sdk's default styles (@ui-sdk/core/web.css) read --ui-* tokens.
+   * Point them at our semantic tokens so every part we don't style
+   * ourselves (dialog placement, overlays, focus rings, code) matches the
+   * active theme instead of ui-sdk's grayscale defaults.
+   */
+  --ui-background: var(--background);
+  --ui-foreground: var(--foreground);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--muted-foreground);
+  --ui-border: var(--border);
+  --ui-input: var(--input);
+  --ui-primary: var(--primary);
+  --ui-primary-foreground: var(--primary-foreground);
+  --ui-destructive: var(--destructive);
+  --ui-ring: var(--ring);
+  --ui-ring-border: var(--ring);
+  --ui-overlay: color-mix(in oklab, var(--background) 72%, transparent);
+  --ui-shadow: var(--card-shadow);
+  --ui-radius: var(--control-radius);
+  --ui-spacing: 0.25rem;
+  --ui-font-size: 0.8125rem;
+  --ui-line-height: 1.5;
+  --ui-font-sans:
+    "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans",
+    "Noto Sans SC", sans-serif;
+  --ui-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
   --background: light-dark(#ffffff, #09090b);
   --foreground: light-dark(#18181b, #fafafa);
   --card: light-dark(#ffffff, #111113);

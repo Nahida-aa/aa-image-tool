@@ -77,7 +77,7 @@ function ComponentsPage() {
             {([id, label]) => (
               <a
                 href={`#${id}`}
-                class="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                class="no-underline rounded-full border border-border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
               >
                 {label}
               </a>

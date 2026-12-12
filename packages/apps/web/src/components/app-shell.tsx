@@ -24,7 +24,7 @@ export function AppShell(props: { children: JSX.Element }) {
 
       <div class="relative z-10">
         <aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border bg-card/60 backdrop-blur-xl md:flex">
-          <Link to="/" class="flex items-center gap-3 px-5 py-5">
+          <Link to="/" class="no-underline flex items-center gap-3 px-5 py-5">
             <span class="flex size-9 items-center justify-center rounded-[var(--control-radius)] bg-primary text-primary-foreground shadow-control">
               <ImageIcon class="size-5" />
             </span>
@@ -43,7 +43,7 @@ export function AppShell(props: { children: JSX.Element }) {
                 <Link
                   to={item.to}
                   activeOptions={{ exact: item.to === "/" }}
-                  class="flex items-center gap-2.5 rounded-[var(--control-radius)] px-2.5 py-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:bg-accent hover:text-accent-foreground"
+                  class="no-underline flex items-center gap-2.5 rounded-[var(--control-radius)] px-2.5 py-2 text-sm font-medium text-muted-foreground transition-[background-color,color] duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:bg-accent hover:text-accent-foreground"
                   activeProps={{
                     class: "bg-accent text-accent-foreground",
                   }}
@@ -60,7 +60,7 @@ export function AppShell(props: { children: JSX.Element }) {
               href="https://github.com/Nahida-aa/aa-image-tool"
               target="_blank"
               rel="noreferrer"
-              class="flex items-center gap-2 rounded-[var(--control-radius)] px-2 py-1.5 transition-colors hover:bg-accent hover:text-accent-foreground"
+              class="no-underline flex items-center gap-2 rounded-[var(--control-radius)] px-2 py-1.5 transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               <GithubIcon class="size-4" />
               Nahida-aa/aa-image-tool
@@ -71,7 +71,7 @@ export function AppShell(props: { children: JSX.Element }) {
 
         <div class="md:pl-64">
           <header class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/75 px-4 backdrop-blur-xl md:px-8">
-            <Link to="/" class="flex items-center gap-2 md:hidden">
+            <Link to="/" class="no-underline flex items-center gap-2 md:hidden">
               <span class="flex size-8 items-center justify-center rounded-[var(--control-radius)] bg-primary text-primary-foreground">
                 <ImageIcon class="size-4" />
               </span>
@@ -88,7 +88,7 @@ export function AppShell(props: { children: JSX.Element }) {
                 <Link
                   to={item.to}
                   activeOptions={{ exact: item.to === "/" }}
-                  class="whitespace-nowrap rounded-[var(--control-radius)] px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  class="no-underline whitespace-nowrap rounded-[var(--control-radius)] px-3 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                   activeProps={{ class: "bg-accent text-accent-foreground" }}
                 >
                   {item.label}

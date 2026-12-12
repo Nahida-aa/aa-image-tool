@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../components/dialog";
-import { MoonIcon, PaletteIcon, SunIcon } from "../components/icons";
+import { CheckIcon, MoonIcon, PaletteIcon, SunIcon } from "../components/icons";
 import { cn } from "../lib/cn";
 import { useTheme } from "./provider";
 import type { PaletteSwatch } from "./themes";
@@ -20,6 +20,7 @@ const transition =
 
 function Option(props: {
   active: boolean;
+  disabled?: boolean;
   onClick: () => void;
   title: string;
   description?: string;
@@ -29,16 +30,24 @@ function Option(props: {
     <button
       type="button"
       onClick={props.onClick}
+      disabled={props.disabled}
+      aria-pressed={props.active ? "true" : "false"}
       class={cn(
-        "flex flex-col gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] p-3 text-left",
+        "relative flex flex-col gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] p-3 text-left",
         transition,
         props.active
-          ? "border-ring bg-accent text-accent-foreground shadow-control"
+          ? "border-primary bg-primary/10 text-foreground shadow-control"
           : "border-border bg-card/40 hover:bg-accent/60",
+        props.disabled && "cursor-not-allowed opacity-45",
       )}
     >
       {props.children}
-      <span class="text-sm font-medium">{props.title}</span>
+      <span class="flex items-center gap-1.5 text-sm font-medium">
+        {props.title}
+        <Show when={props.active}>
+          <CheckIcon class="size-3.5 shrink-0 text-primary" />
+        </Show>
+      </span>
       <Show when={props.description}>
         <span class="text-xs leading-snug text-muted-foreground">
           {props.description}
@@ -102,24 +111,25 @@ export function ThemeSwitcher(props: { class?: string }) {
         </div>
       </Section>
 
-      <Show when={theme.palette().id === "catppuccin"}>
-        <Section title="Flavor" hint="仅深色模式，Catppuccin 专属">
-          <div class="grid gap-2 sm:grid-cols-3">
-            <For each={theme.flavors}>
-              {(flavor) => (
-                <Option
-                  active={theme.flavor().id === flavor.id}
-                  onClick={() => theme.setFlavor(flavor.id)}
-                  title={flavor.label}
-                  description={flavor.blurb}
-                >
-                  <Swatches colors={flavor.preview} />
-                </Option>
-              )}
-            </For>
-          </div>
-        </Section>
-      </Show>
+      <Section title="Flavor" hint="仅深色模式，Catppuccin 专属">
+        <div class="grid gap-2 sm:grid-cols-3">
+          <For each={theme.flavors}>
+            {(flavor) => (
+              <Option
+                active={
+                  theme.palette().id === "catppuccin" && theme.flavor().id === flavor.id
+                }
+                disabled={theme.palette().id !== "catppuccin"}
+                onClick={() => theme.setFlavor(flavor.id)}
+                title={flavor.label}
+                description={flavor.blurb}
+              >
+                <Swatches colors={flavor.preview} />
+              </Option>
+            )}
+          </For>
+        </div>
+      </Section>
 
       <Section title="Style" hint="圆角、边框、阴影、表面">
         <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -213,17 +223,23 @@ export function ThemePanel(props: { class?: string }) {
         <span class="max-w-[16rem] truncate text-sm">{summary()}</span>
       </DialogTrigger>
       <DialogBackdrop />
-      <DialogContent class="max-w-3xl">
-        <DialogTitle>主题设置</DialogTitle>
-        <DialogDescription>
-          Palette（颜色）、Style（形态）、Personality（性格）与 Mode（明暗）
-          互相独立，可以任意组合。
-        </DialogDescription>
-        <div class="max-h-[65dvh] overflow-y-auto pr-1">
+      <DialogContent class="w-[min(56rem,calc(100vw-2rem))] max-w-none gap-5 overflow-hidden p-5 sm:p-6">
+        <div class="flex flex-col gap-1.5">
+          <DialogTitle>主题设置</DialogTitle>
+          <DialogDescription>
+            Palette（颜色）、Style（形态）、Personality（性格）与 Mode（明暗）
+            互相独立，可以任意组合。
+          </DialogDescription>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
           <ThemeSwitcher />
         </div>
-        <div class="flex justify-end">
-          <DialogClose>完成</DialogClose>
+        <div class="flex items-center justify-between gap-2">
+          <span class="truncate text-xs text-muted-foreground">
+            {theme.palette().label} · {theme.style().label} · {theme.personality().label}{" "}
+            · {theme.mode().label}
+          </span>
+          <DialogClose class="shrink-0">完成</DialogClose>
         </div>
       </DialogContent>
     </Dialog>

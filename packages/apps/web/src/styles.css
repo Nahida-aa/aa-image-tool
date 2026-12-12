@@ -1,5 +1,7 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+/* ui-sdk's default component structure; Tailwind utilities still win over it. */
+@import "@ui-sdk/core/web.css" layer(components);
 @import "@aa/ui/styles.css";
 
 /* Classes live in the UI package sources, outside the app root. */
