@@ -48,7 +48,7 @@ bun run build
 
 | 维度        | 属性               | 作用                                                                 |
 | ----------- | ------------------ | -------------------------------------------------------------------- |
-| Palette     | `data-palette`     | 颜色（Neutral / Catppuccin / Bilibili）                              |
+| Palette     | `data-palette`     | 颜色（Neutral / Catppuccin / Bilibili / Bilibili Toy）               |
 | Style       | `data-style`       | 圆角、边框、阴影、表面填充（Minimal / Soft / Neo-Brutalism / Glass） |
 | Personality | `data-personality` | 动效、装饰、交互反馈、文案语气                                       |
 | Mode        | `data-mode`        | `light` / `dark` / `system`（`color-scheme` + `light-dark()`）       |

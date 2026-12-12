@@ -67,7 +67,7 @@ const combos = [
   {
     name: "Bilibili Toy",
     note: "Playful + Neo-Brutalism",
-    palette: "bilibili",
+    palette: "bilibili-toy",
     style: "neo-brutalism",
     personality: "playful",
     mode: "system",

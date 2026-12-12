@@ -81,10 +81,19 @@ export const PALETTES: Palette[] = [
   {
     id: "bilibili",
     label: "Bilibili",
-    blurb: "糖果粉与天空蓝。搭配 Neo-Brutalism + Playful 就是玩具感。",
+    blurb: "糖果粉与天空蓝，站内的粉蓝配色。",
     preview: {
       light: ["#fff7fa", "#ffffff", "#fb7299", "#2b2733"],
       dark: ["#191b23", "#2c3040", "#ff85a8", "#f2f4fa"],
+    },
+  },
+  {
+    id: "bilibili-toy",
+    label: "Bilibili Toy",
+    blurb: "柠檬黄主色、天蓝与樱粉点缀，配 Neo-Brutalism 像积木玩具。",
+    preview: {
+      light: ["#fffbeb", "#ffffff", "#ffcc00", "#1f1d17"],
+      dark: ["#15161a", "#1f2026", "#ffd633", "#fff6dc"],
     },
   },
 ];
@@ -137,11 +146,11 @@ export const STYLES: DesignStyle[] = [
   {
     id: "neo-brutalism",
     label: "Neo-Brutalism",
-    blurb: "粗边框、硬阴影、几乎不圆角。",
+    blurb: "粗边框、硬阴影、直角；非必要不圆角。",
     preview: {
-      radius: "0.375rem",
+      radius: "0",
       borderWidth: "2px",
-      shadow: "4px 4px 0 0 currentColor",
+      shadow: "3px 3px 0 0 currentColor",
     },
   },
   {

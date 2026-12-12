@@ -11,8 +11,12 @@ import {
   cn,
   ImageIcon,
   LayersIcon,
+  MODES,
+  PALETTES,
   PaletteIcon,
+  PERSONALITIES,
   SparklesIcon,
+  STYLES,
   useTheme,
 } from "@aa/ui";
 import { createFileRoute, Link } from "@tanstack/solid-router";
@@ -43,11 +47,11 @@ const features = [
   },
 ];
 
-const componentCount = [
-  ["3", "调色板"],
-  ["4", "视觉风格"],
-  ["6", "性格维度"],
-  ["3", "明暗模式"],
+const dimensionCounts = [
+  [String(PALETTES.length), "调色板"],
+  [String(STYLES.length), "视觉风格"],
+  [String(PERSONALITIES.length), "性格维度"],
+  [String(MODES.length), "明暗模式"],
 ] as const;
 
 function Overview() {
@@ -93,7 +97,7 @@ function Overview() {
       </section>
 
       <section class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <For each={componentCount}>
+        <For each={dimensionCounts}>
           {([value, label]) => (
             <Card>
               <CardContent class="flex flex-col gap-1 p-5">
