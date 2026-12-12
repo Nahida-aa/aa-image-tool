@@ -41,6 +41,7 @@ export { Kbd, Skeleton, Spinner } from "./components/feedback";
 export * from "./components/icons";
 export { Input, inputStyles } from "./components/input";
 export { Label } from "./components/label";
+export { Link, type LinkProps } from "./components/link";
 export {
   Progress,
   ProgressIndicator,

@@ -129,6 +129,7 @@
   --control-radius: 0.375rem;
   --border-width: 1px;
   --control-border: transparent;
+  --outline-border: var(--input);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
@@ -200,6 +201,7 @@
   --border: light-dark(#e4e4e7, #27272a);
   --input: light-dark(#e4e4e7, #3f3f46);
   --ring: light-dark(#a1a1aa, #52525b);
+  --link: light-dark(#18181b, #fafafa);
 }
 
 /* Catppuccin base = Latte (light) / Mocha (dark). */
@@ -227,6 +229,7 @@
   --border: light-dark(#ccd0da, #313244);
   --input: light-dark(#bcc0cc, #45475a);
   --ring: light-dark(#8839ef, #cba6f7);
+  --link: light-dark(#1e66f5, #89b4fa);
 }
 
 [data-palette="catppuccin"][data-flavor="frappe"] {
@@ -305,6 +308,7 @@
   --border: light-dark(#ffd3e3, #343a4d);
   --input: light-dark(#ffc4da, #3d4459);
   --ring: light-dark(#fb7299, #ff85a8);
+  --link: light-dark(#0b6f92, #6ed6ff);
 }
 
 /* Lemon yellow primary with sky and sakura accents: the toy-box palette that
@@ -316,7 +320,7 @@
   --card-foreground: light-dark(#1f1d17, #fff6dc);
   --popover: light-dark(#ffffff, #24252c);
   --popover-foreground: light-dark(#1f1d17, #fff6dc);
-  --primary: light-dark(#ffcc00, #ffd633);
+  --primary: light-dark(#ffdc40, #ffd633);
   --primary-foreground: light-dark(#241d00, #241d00);
   --secondary: light-dark(#7fdbff, #2b3a4a);
   --secondary-foreground: light-dark(#06364a, #bfeaff);
@@ -333,6 +337,7 @@
   --border: light-dark(#e8dfc4, #34353d);
   --input: light-dark(#d7cbab, #3d3f49);
   --ring: light-dark(#b8860b, #ffd633);
+  --link: light-dark(#0b6f92, #8be3ff);
 }
 
 /* ------------------------------------------------------------------ */
@@ -345,6 +350,7 @@
   --control-radius: 0.375rem;
   --border-width: 1px;
   --control-border: transparent;
+  --outline-border: var(--input);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
@@ -369,6 +375,7 @@
   --control-radius: 0.875rem;
   --border-width: 1px;
   --control-border: transparent;
+  --outline-border: var(--input);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
@@ -395,6 +402,7 @@
   --control-radius: 0px;
   --border-width: 2px;
   --control-border: var(--foreground);
+  --outline-border: var(--foreground);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 3px 3px 0 0 var(--foreground);
@@ -424,6 +432,7 @@
   --control-radius: 0.75rem;
   --border-width: 1px;
   --control-border: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --outline-border: var(--input);
   --card-fill: color-mix(in oklab, var(--card) 72%, transparent);
   --popover-fill: color-mix(in oklab, var(--popover) 84%, transparent);
   --control-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.4);

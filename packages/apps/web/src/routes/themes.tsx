@@ -37,6 +37,7 @@ const colorTokens = [
   "--success",
   "--warning",
   "--border",
+  "--link",
 ] as const;
 
 const styleTokens = [
@@ -45,6 +46,7 @@ const styleTokens = [
   "--border-width",
   "--card-shadow",
   "--control-shadow",
+  "--outline-border",
   "--lift-x",
   "--lift-y",
   "--press-x",

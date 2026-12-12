@@ -8,6 +8,7 @@ import {
   CardContent,
   Checkbox,
   CheckboxIndicator,
+  CopyIcon,
   Dialog,
   DialogBackdrop,
   DialogClose,
@@ -15,15 +16,18 @@ import {
   DialogDescription,
   DialogTitle,
   DialogTrigger,
+  ImageIcon,
   Input,
   Kbd,
   Label,
+  Link,
   PlusIcon,
   Progress,
   ProgressIndicator,
   ProgressLabel,
   ProgressTrack,
   ProgressValue,
+  SearchIcon,
   Select,
   SelectContent,
   SelectItem,
@@ -42,6 +46,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  TrashIcon,
 } from "@aa/ui";
 import type { JSX } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
@@ -89,7 +94,7 @@ function ComponentsPage() {
       <Section
         id="buttons"
         title="按钮"
-        description="六种变体、四种尺寸；ui-sdk 负责 pending、禁用和表单提交行为。"
+        description="变体、尺寸、图标与状态互不影响，可以任意组合；底部的链接是真正的 <a>，不是 link 变体的按钮。"
       >
         <ButtonDemo />
       </Section>
@@ -150,23 +155,80 @@ function Section(props: {
   );
 }
 
+function DemoRow(props: { label: string; hint?: string; children: JSX.Element }) {
+  return (
+    <div class="flex flex-col gap-2 border-t border-border pt-5 first:border-t-0 first:pt-0 sm:flex-row sm:gap-6">
+      <div class="flex w-32 shrink-0 flex-col gap-0.5 pt-1.5">
+        <span class="text-xs font-semibold tracking-wide text-foreground">
+          {props.label}
+        </span>
+        <span class="text-xs text-muted-foreground">{props.hint}</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">{props.children}</div>
+    </div>
+  );
+}
+
 function ButtonDemo() {
   return (
-    <>
-      <Button>Default</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="destructive">Destructive</Button>
-      <Button variant="link">Link</Button>
-      <Button disabled>Disabled</Button>
-      <Button size="icon" aria-label="添加">
-        <PlusIcon />
-      </Button>
-      <Button onClick={() => new Promise<void>((r) => setTimeout(r, 1200))}>
-        点击后 pending
-      </Button>
-    </>
+    <div class="flex w-full flex-col gap-5">
+      <DemoRow label="变体" hint="variant">
+        <Button>Default</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="outline">Outline</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button variant="destructive">Destructive</Button>
+        <Button variant="link">Link 按钮</Button>
+      </DemoRow>
+
+      <DemoRow label="尺寸" hint="size">
+        <Button size="sm">Small</Button>
+        <Button>Default</Button>
+        <Button size="lg">Large</Button>
+      </DemoRow>
+
+      {/* Icon-only buttons take `aria-label`; ui-sdk then pins them to a
+          square. Labelled buttons with an icon must NOT set aria-label, or the
+          same rule squeezes them down to the icon width. */}
+      <DemoRow label="图标按钮" hint="size=icon · 任意变体">
+        <Button size="icon" aria-label="添加">
+          <PlusIcon />
+        </Button>
+        <Button size="icon" variant="secondary" aria-label="复制">
+          <CopyIcon />
+        </Button>
+        <Button size="icon" variant="outline" aria-label="预览">
+          <ImageIcon />
+        </Button>
+        <Button size="icon" variant="ghost" aria-label="搜索">
+          <SearchIcon />
+        </Button>
+        <Button size="icon" variant="destructive" aria-label="删除">
+          <TrashIcon />
+        </Button>
+        <Button>
+          <PlusIcon />
+          添加图片
+        </Button>
+      </DemoRow>
+
+      <DemoRow label="状态" hint="disabled / pending">
+        <Button disabled>Disabled</Button>
+        <Button onClick={() => new Promise<void>((r) => setTimeout(r, 1200))}>
+          点击后 pending
+        </Button>
+      </DemoRow>
+
+      <DemoRow label="链接" hint="a · 会跳转">
+        <Link href="#inputs">跳到输入区</Link>
+        <Link href="https://www.bilibili.com" target="_blank" rel="noreferrer">
+          新窗口打开
+        </Link>
+        <span class="text-xs text-muted-foreground">
+          上面那排的「Link 按钮」是 <code>button</code>，这里是可跳转的 <code>a</code>。
+        </span>
+      </DemoRow>
+    </div>
   );
 }
 
