@@ -57,7 +57,11 @@ bun run build
 - 新增主题只改 `packages/ui/src/theme/themes.ts`（数据）和
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
-  `--border-width` / `--card-shadow` / `--motion-*` / `--press-scale` 等）。
+  `--border-width` / `--card-shadow` / `--control-shadow-pressed` /
+  `--press-translate` / `--motion-*` / `--press-scale` 等）。
+- 按压效果由 `.pressable` / `.pressable-card` 提供：Style 决定面板滑动的
+  距离与阴影收缩量（`--press-translate` / `--press-card-translate`），
+  Personality 决定时长、缓动与 `--press-scale`。
 - 首屏脚本在 `packages/apps/web/index.html`，键名与
   `packages/ui/src/theme/preferences.ts` 保持一致。
 

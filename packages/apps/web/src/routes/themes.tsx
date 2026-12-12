@@ -45,6 +45,8 @@ const styleTokens = [
   "--border-width",
   "--card-shadow",
   "--control-shadow",
+  "--control-shadow-pressed",
+  "--press-translate",
   "--surface-blur",
   "--card-fill",
 ] as const;
@@ -155,7 +157,7 @@ function ThemesPage() {
               <button
                 type="button"
                 onClick={() => theme.applyCombo(combo)}
-                class="flex flex-col gap-3 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-border bg-[var(--card-fill)] p-4 text-left shadow-card transition-[background-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease)] hover:-translate-y-0.5 hover:bg-accent/40"
+                class="pressable-card flex flex-col gap-3 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-border bg-[var(--card-fill)] p-4 text-left shadow-card hover:-translate-y-0.5 hover:bg-accent/40"
               >
                 <span class="flex items-center justify-between gap-2">
                   <span class="text-sm font-semibold">{combo.name}</span>
@@ -297,7 +299,7 @@ function ThemesPage() {
                 onClick={() => theme.setPersonality(personality.id)}
                 class={cn(
                   "flex flex-col gap-2 rounded-[var(--card-radius)] border-[length:var(--border-width)] p-4 text-left",
-                  "transition-[background-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
+                  "pressable",
                   theme.personality().id === personality.id
                     ? "border-ring bg-accent text-accent-foreground"
                     : "border-border bg-[var(--card-fill)] hover:bg-accent/50",

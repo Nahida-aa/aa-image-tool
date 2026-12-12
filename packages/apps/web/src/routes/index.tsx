@@ -2,11 +2,13 @@ import {
   ArrowRightIcon,
   Badge,
   Button,
+  buttonVariants,
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  cn,
   ImageIcon,
   LayersIcon,
   PaletteIcon,
@@ -69,18 +71,23 @@ function Overview() {
         </div>
 
         <div class="flex flex-wrap gap-3">
-          <Link to="/components">
-            <Button size="lg" class="gap-2">
-              <LayersIcon />
-              浏览组件
-              <ArrowRightIcon />
-            </Button>
+          <Link
+            to="/components"
+            class={cn(buttonVariants({ size: "lg" }), "no-underline gap-2")}
+          >
+            <LayersIcon />
+            浏览组件
+            <ArrowRightIcon />
           </Link>
-          <Link to="/themes">
-            <Button size="lg" variant="outline" class="gap-2">
-              <PaletteIcon />
-              切换主题
-            </Button>
+          <Link
+            to="/themes"
+            class={cn(
+              buttonVariants({ size: "lg", variant: "outline" }),
+              "no-underline gap-2",
+            )}
+          >
+            <PaletteIcon />
+            切换主题
           </Link>
         </div>
       </section>

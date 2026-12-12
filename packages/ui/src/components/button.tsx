@@ -7,9 +7,8 @@ export const buttonVariants = cva(
   [
     "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap",
     "rounded-[var(--control-radius)] border-[length:var(--border-width)] border-[color:var(--control-border)]",
-    "text-sm font-medium shadow-control",
-    "transition-[background-color,color,border-color,box-shadow,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
-    "hover:translate-y-[var(--hover-lift)] hover:rotate-[var(--hover-rotate)] active:scale-[var(--press-scale)]",
+    "text-sm font-medium shadow-control pressable",
+    "hover:translate-y-[var(--hover-lift)] hover:rotate-[var(--hover-rotate)]",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
     "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
