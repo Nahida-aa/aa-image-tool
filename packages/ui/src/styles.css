@@ -355,8 +355,8 @@
   --card-shadow: 5px 5px 0 0 var(--foreground);
   --input-shadow: 2px 2px 0 0 var(--foreground);
   --surface-blur: 0px;
-  /* The surface moves by the offset the shadow gives up, so the hard edge
-     underneath stays put and only the gap between the two layers thins. */
+  /* The surface moves by the offset the shadow gives up, so the base plate
+     stays put and the exposed edge thins from 3px to 1px. */
   --control-shadow-pressed: 1px 1px 0 0 var(--foreground);
   --press-translate: 2px 2px;
   --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
@@ -398,7 +398,9 @@
   transition-duration: var(--motion-fast);
   transition-timing-function: var(--motion-ease);
 
-  &:active {
+  /* `&&` outranks `hover:translate-y-*`, which Tailwind emits after custom
+     utilities; without it the hover lift wins and the face never moves. */
+  &&:active {
     translate: var(--press-translate);
     box-shadow: var(--control-shadow-pressed);
     scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
@@ -413,7 +415,7 @@
   transition-duration: var(--motion-fast);
   transition-timing-function: var(--motion-ease);
 
-  &:active {
+  &&:active {
     translate: var(--press-card-translate);
     box-shadow: var(--card-shadow-pressed);
     scale: calc(1 - (1 - var(--press-scale)) * var(--press-scale-style));
