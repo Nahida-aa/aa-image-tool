@@ -155,6 +155,70 @@ function ThemesPage() {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>主色 · primary</CardTitle>
+          <CardDescription>
+            从当前调色板里选一个颜色作为按钮与强调色；前景色按对比度自动选择，切换调色板后回到该调色板的默认主色。
+          </CardDescription>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Show
+              when={theme.primary()}
+              fallback={
+                <span class="text-xs text-muted-foreground">当前由调色板决定</span>
+              }
+            >
+              <span class="text-xs text-muted-foreground">
+                {theme.primary()?.name} ·{" "}
+                <span class="font-mono">
+                  {theme.primary()?.light} / {theme.primary()?.dark}
+                </span>
+              </span>
+            </Show>
+            <Button
+              size="sm"
+              variant="ghost"
+              class="ml-auto"
+              disabled={!theme.primary()}
+              onClick={() => theme.setPrimary(null)}
+            >
+              恢复默认
+            </Button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <For each={theme.primaryChoices()}>
+              {(color) => {
+                const selected = () => theme.primary()?.name === color.name;
+                return (
+                  <button
+                    type="button"
+                    aria-pressed={selected() ? "true" : "false"}
+                    title={`${color.name} · ${color.light} / ${color.dark}`}
+                    onClick={() => theme.setPrimary(color.name)}
+                    class={cn(
+                      "flex items-center gap-1.5 rounded-[var(--control-radius)] border-[length:var(--border-width)] px-2 py-1 text-xs transition-colors duration-[var(--motion-fast)]",
+                      selected()
+                        ? "border-ring bg-accent text-accent-foreground"
+                        : "border-[color:var(--surface-border)] bg-[var(--card-fill)] hover:bg-accent/50",
+                    )}
+                  >
+                    <span
+                      class="size-4 shrink-0 rounded-full border border-border"
+                      style={{
+                        background: `linear-gradient(135deg, ${color.light} 0 50%, ${color.dark} 50% 100%)`,
+                      }}
+                    />
+                    {color.name}
+                  </button>
+                );
+              }}
+            </For>
+          </div>
+        </CardContent>
+      </Card>
+
       <section class="flex flex-col gap-4">
         <div class="flex flex-col gap-1">
           <h2 class="text-xl font-semibold tracking-tight">组合示例</h2>

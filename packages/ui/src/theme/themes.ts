@@ -1,3 +1,5 @@
+import { readableOn } from "./color";
+
 /**
  * The theme system has four independent dimensions:
  *
@@ -48,6 +50,15 @@ export interface ColorScheme {
   label: string;
   mode: "light" | "dark";
   groups: PaletteColorGroup[];
+}
+
+/** A palette colour resolved for both sides of `light-dark()`, plus ink. */
+export interface PrimaryColor {
+  name: string;
+  light: string;
+  dark: string;
+  lightForeground: string;
+  darkForeground: string;
 }
 
 export interface Flavor {
@@ -657,3 +668,69 @@ export const findPersonality = (id: string) =>
   PERSONALITIES.find((personality) => personality.id === id);
 
 export const findMode = (id: string) => MODES.find((mode) => mode.id === id);
+
+/* ------------------------------------------------------------------ */
+/* Primary overrides                                                   */
+/* ------------------------------------------------------------------ */
+
+const findColor = (scheme: ColorScheme, name: string): PaletteColor | undefined => {
+  for (const group of scheme.groups) {
+    const color = group.colors.find((item) => item.name === name);
+    if (color) return color;
+  }
+  return undefined;
+};
+
+/** The scheme a palette uses for one side of `light-dark()`. */
+export const findScheme = (
+  palette: Palette,
+  mode: "light" | "dark",
+  flavor?: Flavor,
+): ColorScheme => {
+  if (mode === "dark" && flavor) {
+    const flavored = palette.schemes.find((scheme) => scheme.id === flavor.id);
+    if (flavored) return flavored;
+  }
+  return palette.schemes.find((scheme) => scheme.mode === mode) ?? palette.schemes[0];
+};
+
+/** Every name the palette defines, in the order the schemes list them. */
+export const paletteColorNames = (palette: Palette): string[] => {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (const scheme of palette.schemes) {
+    for (const group of scheme.groups) {
+      for (const color of group.colors) {
+        if (seen.has(color.name)) continue;
+        seen.add(color.name);
+        names.push(color.name);
+      }
+    }
+  }
+  return names;
+};
+
+/**
+ * Resolve one of the palette's colour names into a `light-dark()` pair plus a
+ * readable foreground for each side. A name that only exists in one scheme is
+ * reused on the other side, so a theme with different light and dark swatches
+ * can still override a single token.
+ */
+export const resolvePrimary = (
+  palette: Palette,
+  flavor: Flavor,
+  name: string,
+): PrimaryColor | null => {
+  const lightScheme = findScheme(palette, "light", flavor);
+  const darkScheme = findScheme(palette, "dark", flavor);
+  const light = findColor(lightScheme, name) ?? findColor(darkScheme, name);
+  const dark = findColor(darkScheme, name) ?? light;
+  if (!light || !dark) return null;
+  return {
+    name,
+    light: light.value,
+    dark: dark.value,
+    lightForeground: readableOn(lightScheme, light.value),
+    darkForeground: readableOn(darkScheme, dark.value),
+  };
+};

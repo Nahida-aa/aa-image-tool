@@ -57,6 +57,12 @@ bun run build
 - 每个 Palette 的 `schemes` 登记该调色板真实的具名颜色（Catppuccin 每个风味
   一套），`/themes` 的「Palette colors」直接读这份数据。换 token 取色时从里面挑，
   不要临时发明 hex，也不要把别的调色板的颜色混进来。
+- 主色覆盖也按名字解析：浅色从 Light / Latte 取、深色从 Dark / 当前 flavor 取，
+  某侧没有这个颜色时两侧复用同一个值；前景色取该方案里对比度最高的颜色
+  （`readableOn`），调色板内最多只能到 4.5 时退到纯黑/纯白。
+- 覆盖只写 `<html>` 的行内 `--primary` / `--primary-foreground`（`light-dark()`），
+  不改 `--ring`；持久化在 `localStorage["aa-primary"] = { palette, name }`，
+  只在该 palette 匹配时生效，所以换调色板等于回到它自己的主色，换回来自动恢复。
 - 新增主题只改 `packages/ui/src/theme/themes.ts`（数据）和
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /

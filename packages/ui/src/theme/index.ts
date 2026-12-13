@@ -41,5 +41,6 @@ export {
   type PaletteSwatch,
   PERSONALITIES,
   type Personality,
+  type PrimaryColor,
   STYLES,
 } from "./themes";
