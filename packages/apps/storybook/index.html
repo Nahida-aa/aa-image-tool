@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <!--
+      Apply the saved theme before the first paint so there is no flash.
+      Keys/attributes mirror packages/ui/src/theme/preferences.ts.
+    -->
+    <script>
+      (() => {
+        var root = document.documentElement;
+        var values;
+        try {
+          values = {
+            "data-palette": localStorage.getItem("aa-palette") || "catppuccin",
+            "data-flavor": localStorage.getItem("aa-flavor") || "mocha",
+            "data-style": localStorage.getItem("aa-style") || "minimal",
+            "data-personality":
+              localStorage.getItem("aa-personality") || "friendly",
+            "data-mode": localStorage.getItem("aa-mode") || "system",
+          };
+        } catch {
+          values = null;
+        }
+        if (values) {
+          for (var name in values) root.setAttribute(name, values[name]);
+        }
+      })();
+    </script>
+    <title>aa-image-tool · Storybook</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

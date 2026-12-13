@@ -9,6 +9,25 @@
         "typescript": "^7.0.2",
       },
     },
+    "packages/apps/storybook": {
+      "name": "@aa/storybook",
+      "version": "0.0.1",
+      "dependencies": {
+        "@aa/ui": "workspace:*",
+        "@solidjs/web": "2.0.5",
+        "@tanstack/solid-router": "2.0.0-rc.12",
+        "@ui-sdk/core": "0.1.0-beta.25",
+        "@ui-sdk/solid": "0.1.0-beta.25",
+        "solid-js": "2.0.5",
+      },
+      "devDependencies": {
+        "@solidjs/vite-plugin": "^3.0.1",
+        "@tailwindcss/vite": "^4.3.5",
+        "@tanstack/router-plugin": "1.170.0",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.2",
+      },
+    },
     "packages/apps/web": {
       "name": "@aa/web",
       "version": "0.0.1",
@@ -49,6 +68,8 @@
     },
   },
   "packages": {
+    "@aa/storybook": ["@aa/storybook@workspace:packages/apps/storybook"],
+
     "@aa/ui": ["@aa/ui@workspace:packages/ui"],
 
     "@aa/web": ["@aa/web@workspace:packages/apps/web"],

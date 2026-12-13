@@ -19,17 +19,22 @@
 
 ```
 packages/
-├─ ui/            @aa/ui  可复用多主题组件库（主题、token、组件）
-└─ apps/web/      @aa/web TanStack Router 应用（画廊页）
+├─ ui/                  @aa/ui         可复用多主题组件库（主题、token、组件）
+└─ apps/
+   ├─ web/              @aa/web        图片编辑器（核心业务，端口 9100）
+   └─ storybook/        @aa/storybook UI/主题组件故事书（端口 9101）
 ```
+
+两个 app 都是 TanStack Router 文件路由，共享 `@aa/ui` 与同一套主题约定。
 
 ## 命令
 
 ```bash
 bun install
-bun run dev         # 启动 web（端口 9100）
-bun run typecheck   # 所有包 tsc --noEmit
-bun run build
+bun run dev             # 启动图片编辑器 web（端口 9100）
+bun run dev:storybook   # 启动 storybook（端口 9101）
+bun run typecheck       # 所有包 tsc --noEmit
+bun run build           # 构建 web + storybook
 ```
 
 ## ui-sdk 使用约定

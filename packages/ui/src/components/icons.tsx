@@ -166,6 +166,24 @@ export function TrashIcon(props: IconProps) {
   );
 }
 
+export function RotateCcwIcon(props: IconProps) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
+export function RotateCwIcon(props: IconProps) {
+  return (
+    <svg {...iconProps(props)}>
+      <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+      <path d="M21 3v5h-5" />
+    </svg>
+  );
+}
+
 export function GithubIcon(props: IconProps) {
   return (
     <svg {...iconProps(props)}>

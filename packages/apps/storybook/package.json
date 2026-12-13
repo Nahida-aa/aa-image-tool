@@ -1,0 +1,27 @@
+{
+  "name": "@aa/storybook",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 9101",
+    "build": "vite build",
+    "preview": "vite preview --port 9101",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aa/ui": "workspace:*",
+    "@solidjs/web": "2.0.5",
+    "@ui-sdk/core": "0.1.0-beta.25",
+    "@ui-sdk/solid": "0.1.0-beta.25",
+    "@tanstack/solid-router": "2.0.0-rc.12",
+    "solid-js": "2.0.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "1.170.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}

@@ -8,7 +8,8 @@
   ],
   "scripts": {
     "dev": "bun --filter @aa/web dev",
-    "build": "bun --filter @aa/web build",
+    "dev:storybook": "bun --filter @aa/storybook dev",
+    "build": "bun --filter @aa/web build && bun --filter @aa/storybook build",
     "typecheck": "bun --filter '*' typecheck",
     "format": "biome format --write .",
     "lint": "biome lint .",
