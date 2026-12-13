@@ -11,7 +11,7 @@ export function Switch(props: UiSwitchProps) {
     <UiSwitch
       {...rest}
       class={cn(
-        "inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-[length:var(--border-width)] border-[color:var(--control-border)] bg-input p-0.5 shadow-input",
+        "inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-[length:var(--border-width)] border-[color:var(--control-border)] bg-input p-0.5",
         "transition-[background-color,border-color,box-shadow] duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         "data-[checked]:bg-primary",

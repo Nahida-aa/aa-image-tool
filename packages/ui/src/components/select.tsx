@@ -13,6 +13,7 @@ import {
 } from "@ui-sdk/solid/select";
 import { type ComponentProps, omit } from "solid-js";
 import { cn } from "../lib/cn";
+import { fieldStyles } from "./field";
 import { CheckIcon } from "./icons";
 
 export const Select = UiSelect;
@@ -24,10 +25,8 @@ export function SelectTrigger(props: ComponentProps<typeof UiSelectTrigger>) {
     <UiSelectTrigger
       {...rest}
       class={cn(
-        "flex h-9 w-full items-center justify-between gap-2 rounded-[var(--control-radius)] border-[length:var(--border-width)] border-input bg-background px-3 py-2 text-sm shadow-input",
-        "transition-[color,box-shadow,border-color] duration-[var(--motion-fast)] ease-[var(--motion-ease)] outline-none",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30",
-        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        fieldStyles,
+        "flex h-9 items-center justify-between gap-2 px-3 py-2",
         "data-[placeholder]:text-muted-foreground",
         "[&_svg]:size-4 [&_svg]:shrink-0",
         props.class,

@@ -102,7 +102,7 @@ function ComponentsPage() {
       <Section
         id="inputs"
         title="输入"
-        description="文本输入与多行输入共享同一套边框、焦点环和禁用样式。"
+        description="文本输入与多行输入共享同一套凹陷边框、聚焦框和禁用样式。"
       >
         <InputDemo />
       </Section>

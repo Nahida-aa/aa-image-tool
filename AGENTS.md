@@ -58,7 +58,8 @@ bun run build
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
   `--border-width` / `--card-shadow` / `--control-shadow-hover` /
-  `--control-shadow-pressed` / `--surface-border` / `--link` / `--lift-x` /
+  `--control-shadow-pressed` / `--surface-border` / `--field-shadow` /
+  `--field-focus-*` / `--link` / `--lift-x` /
   `--lift-y` / `--press-x` / `--press-y` / `--motion-*` / `--press-scale` 等）。
 - 只有带阴影的变体（default / secondary / outline / destructive）用
   `shadow-control` + `liftable`；ghost / link 无「下层板」，也就没有位移，
@@ -71,6 +72,11 @@ bun run build
   `face-tint-on-hover`（`--hover-face`），ghost 用 `--hover-ghost`。
   像 Neo-Brutalism 这种「面板抬起 + 缝隙变宽」已经足够表达悬停的风格，
   把 `--hover-tint` / `--hover-face` 设为 0，避免两个信号打架。
+- 可编辑面（input / textarea / select trigger）是「凹槽」而不是「板」，三者共用
+  `components/field.ts` 的 `fieldStyles`：Style 用 `--field-shadow` 决定按进去
+  多深，用 `--field-focus-*` 画聚焦框。聚焦用 outline 而不是 ring，因为
+  ring-offset 的间隙是一种固定颜色，叠在卡片上会露出底色；outline 的间隙是
+  透明的，能直接看到当前所在的表面。
 - 链接分三种，都是正常文字颜色，仅靠下划线与变色区分：
   `link`（常驻下划线，悬停变 `--link`）、`text`（无下划线，悬停加下划线、
   不变色）、`nav`（无下划线，悬停变 `--link`）。

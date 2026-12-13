@@ -56,7 +56,7 @@
 
   --shadow-card: var(--card-shadow);
   --shadow-control: var(--control-shadow);
-  --shadow-input: var(--input-shadow);
+  --shadow-field: var(--field-shadow);
 
   --font-sans:
     "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans",
@@ -140,7 +140,13 @@
   --card-shadow-hover: 0 2px 6px rgb(0 0 0 / 0.12);
   --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
-  --input-shadow: none;
+  /* Editable surfaces (input / textarea / select) answer the pointer the other
+     way round from cards and buttons: they are holes in the page, so a style
+     can press them in with an inset shadow instead of lifting them. */
+  --field-shadow: none;
+  --field-focus-width: 3px;
+  --field-focus-color: color-mix(in oklab, var(--ring) 30%, transparent);
+  --field-focus-offset: 0px;
   --surface-blur: 0px;
   /* How a face answers the pointer, as a shade of itself rather than a
      hand-picked second colour:
@@ -372,7 +378,10 @@
   --card-shadow-hover: 0 2px 6px rgb(0 0 0 / 0.12);
   --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
-  --input-shadow: none;
+  --field-shadow: none;
+  --field-focus-width: 3px;
+  --field-focus-color: color-mix(in oklab, var(--ring) 30%, transparent);
+  --field-focus-offset: 0px;
   --surface-blur: 0px;
   /* How a face answers the pointer, as a shade of itself rather than a
      hand-picked second colour:
@@ -408,7 +417,7 @@
   --card-shadow-hover: 0 18px 46px -20px rgb(0 0 0 / 0.35);
   --control-shadow-pressed: 0 5px 14px -8px rgb(0 0 0 / 0.3);
   --card-shadow-pressed: 0 14px 32px -18px rgb(0 0 0 / 0.3);
-  --input-shadow: none;
+  --field-shadow: none;
   --surface-blur: 0px;
   --lift-x: 0px;
   --lift-y: -2px;
@@ -435,7 +444,16 @@
   --card-shadow-hover: 7px 7px 0 0 var(--foreground);
   --control-shadow-pressed: 1px 1px 0 0 var(--foreground);
   --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
-  --input-shadow: 2px 2px 0 0 var(--foreground);
+  /* A text field is a well: the border stays, and a band inside the top-left
+     edge — a darker shade of the page's own hue, so it is a shadow in light
+     mode and a crease in dark — makes it read as pressed into the paper.
+     Focus is the pixel double line: the border turns to the ring colour and a
+     second line is drawn 2px outside. */
+  --field-shadow: inset var(--border-width) var(--border-width) 0
+    oklch(from var(--background) calc(l - 0.16) c h);
+  --field-focus-width: 2px;
+  --field-focus-color: var(--ring);
+  --field-focus-offset: 2px;
   --surface-blur: 0px;
   /* The face lifting off its plate already says "hover", so no fill changes
      colour — including the white face inside an outline button. Ghost is the
@@ -471,7 +489,7 @@
   --card-shadow-hover: 0 14px 48px -12px rgb(0 0 0 / 0.45);
   --control-shadow-pressed: 0 5px 16px -10px rgb(0 0 0 / 0.35);
   --card-shadow-pressed: 0 10px 34px -12px rgb(0 0 0 / 0.35);
-  --input-shadow: none;
+  --field-shadow: none;
   --surface-blur: 14px;
   --lift-x: 0px;
   --lift-y: -2px;

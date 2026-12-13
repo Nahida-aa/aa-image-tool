@@ -14,7 +14,7 @@ export function Checkbox(props: UiCheckboxProps) {
     <UiCheckbox
       {...rest}
       class={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--control-radius)*0.6)] border-[length:var(--border-width)] border-input bg-background text-primary-foreground shadow-input",
+        "inline-flex size-4 shrink-0 items-center justify-center rounded-[calc(var(--control-radius)*0.6)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-background text-primary-foreground",
         "transition-[color,box-shadow,border-color,background-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
         "active:scale-[var(--press-scale)]",
         "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30",
