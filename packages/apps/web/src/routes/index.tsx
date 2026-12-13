@@ -49,7 +49,6 @@ interface ExportOptions {
   width: number;
   height: number;
   format: ExportFormat;
-  cornerRadius: number;
   quality: number;
 }
 
@@ -80,6 +79,7 @@ function Editor() {
   const [sourceIcoSizes, setSourceIcoSizes] = createSignal<number[]>([]);
   const [scale, setScale] = createSignal(1);
   const [rotation, setRotation] = createSignal(0);
+  const [cornerRadius, setCornerRadius] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
 
   // Export dialog state. Dimensions default to the source image and are reset
@@ -88,8 +88,7 @@ function Editor() {
   const [exportWidth, setExportWidth] = createSignal(0);
   const [exportHeight, setExportHeight] = createSignal(0);
   const [exportFormat, setExportFormat] = createSignal<ExportFormat>("image/png");
-  const [cornerRadius, setCornerRadius] = createSignal(0);
-  const [quality, setQuality] = createSignal(0.92);
+  const [quality, setQuality] = createSignal(1);
   const [exporting, setExporting] = createSignal(false);
 
   let canvasRef: HTMLCanvasElement | undefined;
@@ -100,8 +99,7 @@ function Editor() {
     setExportWidth(img ? img.naturalWidth : 0);
     setExportHeight(img ? img.naturalHeight : 0);
     setExportFormat("image/png");
-    setCornerRadius(0);
-    setQuality(0.92);
+    setQuality(1);
   }
 
   function loadFile(file: File | undefined) {
@@ -161,6 +159,7 @@ function Editor() {
   function reset() {
     setScale(1);
     setRotation(0);
+    setCornerRadius(0);
   }
 
   function clear() {
@@ -185,27 +184,12 @@ function Editor() {
     URL.revokeObjectURL(url);
   }
 
-  function roundedCanvas(source: CanvasImageSource, options: ExportOptions) {
+  function drawToCanvas(source: CanvasImageSource, options: ExportOptions) {
     const canvas = document.createElement("canvas");
     canvas.width = options.width;
     canvas.height = options.height;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D context unavailable");
-
-    const radius = Math.min(options.cornerRadius, options.width / 2, options.height / 2);
-    if (radius > 0) {
-      const { width: w, height: h } = options;
-      ctx.beginPath();
-      ctx.moveTo(radius, 0);
-      ctx.lineTo(w - radius, 0);
-      ctx.arcTo(w, 0, w, radius, radius);
-      ctx.arcTo(w, h, w - radius, h, radius);
-      ctx.arcTo(0, h, 0, h - radius, radius);
-      ctx.arcTo(0, 0, radius, 0, radius);
-      ctx.closePath();
-      ctx.clip();
-    }
-
     ctx.drawImage(source, 0, 0, options.width, options.height);
     return canvas;
   }
@@ -221,15 +205,14 @@ function Editor() {
         width: clampPositive(exportWidth(), img.naturalWidth),
         height: clampPositive(exportHeight(), img.naturalHeight),
         format: exportFormat(),
-        cornerRadius: Math.max(0, Math.round(cornerRadius())),
         quality: Math.min(1, Math.max(0, quality())),
       };
-      const suffix = options.cornerRadius > 0 ? "-cropped" : "";
+      const suffix = cornerRadius() > 0 ? "-cropped" : "";
 
       if (options.format === "image/x-icon") {
         const targetSize = Math.min(options.width, options.height);
         const sizes = getIcoSizes(targetSize);
-        const source = roundedCanvas(canvas, options);
+        const source = drawToCanvas(canvas, options);
         const images = await Promise.all(
           sizes.map(async (size) => ({
             width: size,
@@ -239,7 +222,7 @@ function Editor() {
         );
         download(await createIcoBlob(images), "ico", suffix);
       } else {
-        const output = roundedCanvas(canvas, options);
+        const output = drawToCanvas(canvas, options);
         const blob = await new Promise<Blob>((resolve, reject) => {
           output.toBlob(
             (result) =>
@@ -259,8 +242,13 @@ function Editor() {
   }
 
   createEffect(
-    () => ({ img: image(), scale: scale(), rotation: rotation() }),
-    ({ img, scale: zoom, rotation: angle }) => {
+    () => ({
+      img: image(),
+      scale: scale(),
+      rotation: rotation(),
+      corner: cornerRadius(),
+    }),
+    ({ img, scale: zoom, rotation: angle, corner }) => {
       const canvas = canvasRef;
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -297,6 +285,20 @@ function Editor() {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+      const radius = Math.min(corner, cssWidth / 2, cssHeight / 2);
+      if (radius > 0) {
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(cssWidth - radius, 0);
+        ctx.arcTo(cssWidth, 0, cssWidth, radius, radius);
+        ctx.arcTo(cssWidth, cssHeight, cssWidth - radius, cssHeight, radius);
+        ctx.arcTo(0, cssHeight, 0, cssHeight - radius, radius);
+        ctx.arcTo(0, 0, radius, 0, radius);
+        ctx.closePath();
+        ctx.clip();
+      }
+
       ctx.translate(cssWidth / 2, cssHeight / 2);
       ctx.rotate(radians);
       ctx.scale(drawScale, drawScale);
@@ -306,6 +308,10 @@ function Editor() {
 
   const scaleLabel = () => `${Math.round(scale() * 100)}%`;
   const rotationLabel = () => `${((rotation() % 360) + 360) % 360}°`;
+  const maxCornerRadius = () => {
+    const img = image();
+    return img ? Math.floor(Math.min(img.naturalWidth, img.naturalHeight) / 2) : 0;
+  };
   const icoDimensionsLabel = () =>
     formatIcoSizes(Math.min(exportWidth(), exportHeight()));
   const qualityEnabled = () =>
@@ -386,6 +392,28 @@ function Editor() {
               </Button>
             </div>
             <p class="text-xs text-muted-foreground">旋转 · {rotationLabel()}</p>
+            <div class="flex flex-col gap-1.5">
+              <Label for="corner-radius">圆角 · {cornerRadius()} px</Label>
+              <Input
+                id="corner-radius"
+                type="number"
+                min={0}
+                max={maxCornerRadius()}
+                defaultValue={String(cornerRadius())}
+                disabled={!image()}
+                onValueChange={(next) => {
+                  const value = Number(next);
+                  setCornerRadius(
+                    Number.isFinite(value)
+                      ? Math.max(0, Math.min(maxCornerRadius(), Math.round(value)))
+                      : 0,
+                  );
+                }}
+              />
+              <p class="text-xs text-muted-foreground">
+                最大 {maxCornerRadius()} px，画布实时预览
+              </p>
+            </div>
           </div>
 
           <div class="flex flex-col gap-2">
@@ -403,7 +431,7 @@ function Editor() {
               <DialogContent>
                 <DialogTitle>导出图片</DialogTitle>
                 <DialogDescription>
-                  设置尺寸、格式与裁剪，导出文件不会影响画布上的预览。
+                  设置输出尺寸、格式与压缩比；缩放、旋转与圆角已在画布上生效。
                 </DialogDescription>
                 <div class="flex flex-col gap-4">
                   <div class="grid grid-cols-2 gap-3">
@@ -461,21 +489,8 @@ function Editor() {
                   </div>
 
                   <div class="flex flex-col gap-1.5">
-                    <Label for="corner-radius">圆角 (px)</Label>
-                    <Input
-                      id="corner-radius"
-                      type="number"
-                      min={0}
-                      defaultValue={String(cornerRadius())}
-                      onValueChange={(next) =>
-                        setCornerRadius(Number.isFinite(Number(next)) ? Number(next) : 0)
-                      }
-                    />
-                  </div>
-
-                  <div class="flex flex-col gap-1.5">
                     <Label for="export-quality">
-                      质量 · {Math.round(quality() * 100)}%
+                      压缩比 · {Math.round(quality() * 100)}%
                     </Label>
                     <input
                       id="export-quality"
@@ -488,8 +503,15 @@ function Editor() {
                       onInput={(event) => setQuality(event.currentTarget.valueAsNumber)}
                       class="w-full accent-[var(--primary)] disabled:opacity-50"
                     />
-                    <Show when={!qualityEnabled()}>
-                      <p class="text-xs text-muted-foreground">仅 JPEG / WebP 有效</p>
+                    <Show
+                      when={qualityEnabled()}
+                      fallback={
+                        <p class="text-xs text-muted-foreground">仅 JPEG / WebP 有效</p>
+                      }
+                    >
+                      <p class="text-xs text-muted-foreground">
+                        越高画质越好、文件越大；1 为最高质量。
+                      </p>
                     </Show>
                   </div>
 
