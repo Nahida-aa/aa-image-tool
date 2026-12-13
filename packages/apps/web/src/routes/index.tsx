@@ -5,15 +5,35 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
   ImageIcon,
+  Input,
   Label,
   PlusIcon,
   RotateCcwIcon,
   RotateCwIcon,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   TrashIcon,
 } from "@aa/ui";
 import { createFileRoute } from "@tanstack/solid-router";
 import { createEffect, createSignal, Show } from "solid-js";
+import {
+  createIcoBlob,
+  formatIcoSizes,
+  getIcoSizes,
+  parseIcoSizes,
+  renderToPngData,
+} from "../lib/ico";
 
 export const Route = createFileRoute("/")({
   component: Editor,
@@ -23,30 +43,95 @@ const MIN_SCALE = 0.1;
 const MAX_SCALE = 4;
 const STEP = 0.1;
 
+type ExportFormat = "image/webp" | "image/jpeg" | "image/png" | "image/x-icon";
+
+interface ExportOptions {
+  width: number;
+  height: number;
+  format: ExportFormat;
+  cornerRadius: number;
+  quality: number;
+}
+
+function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function formatExtension(format: ExportFormat): string {
+  if (format === "image/x-icon") return "ico";
+  return format.split("/")[1];
+}
+
+function clampScale(value: number) {
+  return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+}
+
+function clampPositive(value: number, fallback: number) {
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : fallback;
+}
+
 function Editor() {
   const [image, setImage] = createSignal<HTMLImageElement | null>(null);
   const [fileName, setFileName] = createSignal("");
+  const [fileSize, setFileSize] = createSignal(0);
+  const [sourceFormat, setSourceFormat] = createSignal("");
+  const [sourceIcoSizes, setSourceIcoSizes] = createSignal<number[]>([]);
   const [scale, setScale] = createSignal(1);
   const [rotation, setRotation] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
+
+  // Export dialog state. Dimensions default to the source image and are reset
+  // whenever a new file is loaded or the editor is cleared.
+  const [exportOpen, setExportOpen] = createSignal(false);
+  const [exportWidth, setExportWidth] = createSignal(0);
+  const [exportHeight, setExportHeight] = createSignal(0);
+  const [exportFormat, setExportFormat] = createSignal<ExportFormat>("image/png");
+  const [cornerRadius, setCornerRadius] = createSignal(0);
+  const [quality, setQuality] = createSignal(0.92);
+  const [exporting, setExporting] = createSignal(false);
 
   let canvasRef: HTMLCanvasElement | undefined;
   let fileInputRef: HTMLInputElement | undefined;
   let objectUrl: string | undefined;
 
-  const clampScale = (value: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+  function resetExport(img: HTMLImageElement | null = image()) {
+    setExportWidth(img ? img.naturalWidth : 0);
+    setExportHeight(img ? img.naturalHeight : 0);
+    setExportFormat("image/png");
+    setCornerRadius(0);
+    setQuality(0.92);
+  }
 
   function loadFile(file: File | undefined) {
-    if (!file?.type.startsWith("image/")) return;
+    if (!file?.type.startsWith("image/") && !file?.name.toLowerCase().endsWith(".ico")) {
+      return;
+    }
+
     objectUrl && URL.revokeObjectURL(objectUrl);
     objectUrl = URL.createObjectURL(file);
+
+    const isIco =
+      file.type === "image/x-icon" || file.name.toLowerCase().endsWith(".ico");
 
     const img = new Image();
     img.onload = () => {
       setImage(img);
       setFileName(file.name);
+      setFileSize(file.size);
+      setSourceFormat(isIco ? "image/x-icon" : file.type || "image/png");
       setScale(1);
       setRotation(0);
+      resetExport(img);
+      if (isIco) {
+        file
+          .arrayBuffer()
+          .then((buffer) => setSourceIcoSizes(parseIcoSizes(new Uint8Array(buffer))))
+          .catch(() => setSourceIcoSizes([]));
+      } else {
+        setSourceIcoSizes([]);
+      }
     };
     img.src = objectUrl;
   }
@@ -79,25 +164,98 @@ function Editor() {
   }
 
   function clear() {
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl && URL.revokeObjectURL(objectUrl);
     objectUrl = undefined;
     setImage(null);
     setFileName("");
+    setFileSize(0);
+    setSourceFormat("");
+    setSourceIcoSizes([]);
     reset();
+    resetExport();
   }
 
-  function exportPng() {
+  function download(blob: Blob, extension: string, suffix: string) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    const base = fileName().replace(/\.[^.]+$/, "") || "image";
+    anchor.download = `${base}${suffix}.${extension}`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function roundedCanvas(source: CanvasImageSource, options: ExportOptions) {
+    const canvas = document.createElement("canvas");
+    canvas.width = options.width;
+    canvas.height = options.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D context unavailable");
+
+    const radius = Math.min(options.cornerRadius, options.width / 2, options.height / 2);
+    if (radius > 0) {
+      const { width: w, height: h } = options;
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(w - radius, 0);
+      ctx.arcTo(w, 0, w, radius, radius);
+      ctx.arcTo(w, h, w - radius, h, radius);
+      ctx.arcTo(0, h, 0, h - radius, radius);
+      ctx.arcTo(0, 0, radius, 0, radius);
+      ctx.closePath();
+      ctx.clip();
+    }
+
+    ctx.drawImage(source, 0, 0, options.width, options.height);
+    return canvas;
+  }
+
+  async function exportImage() {
     const canvas = canvasRef;
-    if (!canvas) return;
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `${fileName().replace(/\.[^.]+$/, "") || "image"}-edited.png`;
-      anchor.click();
-      URL.revokeObjectURL(url);
-    }, "image/png");
+    const img = image();
+    if (!canvas || !img || exporting()) return;
+
+    setExporting(true);
+    try {
+      const options: ExportOptions = {
+        width: clampPositive(exportWidth(), img.naturalWidth),
+        height: clampPositive(exportHeight(), img.naturalHeight),
+        format: exportFormat(),
+        cornerRadius: Math.max(0, Math.round(cornerRadius())),
+        quality: Math.min(1, Math.max(0, quality())),
+      };
+      const suffix = options.cornerRadius > 0 ? "-cropped" : "";
+
+      if (options.format === "image/x-icon") {
+        const targetSize = Math.min(options.width, options.height);
+        const sizes = getIcoSizes(targetSize);
+        const source = roundedCanvas(canvas, options);
+        const images = await Promise.all(
+          sizes.map(async (size) => ({
+            width: size,
+            height: size,
+            data: await renderToPngData(source, size, size),
+          })),
+        );
+        download(await createIcoBlob(images), "ico", suffix);
+      } else {
+        const output = roundedCanvas(canvas, options);
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          output.toBlob(
+            (result) =>
+              result ? resolve(result) : reject(new Error("Failed to encode image")),
+            options.format,
+            options.quality,
+          );
+        });
+        download(blob, formatExtension(options.format), suffix);
+      }
+      setExportOpen(false);
+    } catch (error) {
+      console.error("Export failed", error);
+    } finally {
+      setExporting(false);
+    }
   }
 
   createEffect(
@@ -148,6 +306,10 @@ function Editor() {
 
   const scaleLabel = () => `${Math.round(scale() * 100)}%`;
   const rotationLabel = () => `${((rotation() % 360) + 360) % 360}°`;
+  const icoDimensionsLabel = () =>
+    formatIcoSizes(Math.min(exportWidth(), exportHeight()));
+  const qualityEnabled = () =>
+    exportFormat() === "image/jpeg" || exportFormat() === "image/webp";
 
   return (
     <div class="flex h-[calc(dvh-3.5rem)] flex-col lg:flex-row">
@@ -160,7 +322,7 @@ function Editor() {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*"
+              accept="image/*,.ico"
               class="hidden"
               onChange={onFileChange}
             />
@@ -230,9 +392,116 @@ function Editor() {
             <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               导出
             </p>
-            <Button disabled={!image()} onClick={exportPng}>
-              导出 PNG
-            </Button>
+            <Dialog open={exportOpen()} onOpenChange={setExportOpen}>
+              <DialogTrigger
+                disabled={!image()}
+                class="w-full justify-center disabled:pointer-events-none disabled:opacity-50"
+              >
+                导出
+              </DialogTrigger>
+              <DialogBackdrop />
+              <DialogContent>
+                <DialogTitle>导出图片</DialogTitle>
+                <DialogDescription>
+                  设置尺寸、格式与裁剪，导出文件不会影响画布上的预览。
+                </DialogDescription>
+                <div class="flex flex-col gap-4">
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="flex flex-col gap-1.5">
+                      <Label for="export-width">宽度 (px)</Label>
+                      <Input
+                        id="export-width"
+                        type="number"
+                        min={1}
+                        defaultValue={String(exportWidth())}
+                        onValueChange={(next) =>
+                          setExportWidth(Number.isFinite(Number(next)) ? Number(next) : 0)
+                        }
+                      />
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                      <Label for="export-height">高度 (px)</Label>
+                      <Input
+                        id="export-height"
+                        type="number"
+                        min={1}
+                        defaultValue={String(exportHeight())}
+                        onValueChange={(next) =>
+                          setExportHeight(
+                            Number.isFinite(Number(next)) ? Number(next) : 0,
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col gap-1.5">
+                    <Label>格式</Label>
+                    <Select
+                      value={exportFormat()}
+                      onValueChange={(value) => {
+                        if (value) setExportFormat(value as ExportFormat);
+                      }}
+                    >
+                      <SelectTrigger aria-label="导出格式">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="image/png">PNG</SelectItem>
+                        <SelectItem value="image/jpeg">JPEG</SelectItem>
+                        <SelectItem value="image/webp">WebP</SelectItem>
+                        <SelectItem value="image/x-icon">ICO（多尺寸）</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <Show when={exportFormat() === "image/x-icon"}>
+                      <p class="text-xs text-muted-foreground">
+                        将包含尺寸：{icoDimensionsLabel()} px
+                      </p>
+                    </Show>
+                  </div>
+
+                  <div class="flex flex-col gap-1.5">
+                    <Label for="corner-radius">圆角 (px)</Label>
+                    <Input
+                      id="corner-radius"
+                      type="number"
+                      min={0}
+                      defaultValue={String(cornerRadius())}
+                      onValueChange={(next) =>
+                        setCornerRadius(Number.isFinite(Number(next)) ? Number(next) : 0)
+                      }
+                    />
+                  </div>
+
+                  <div class="flex flex-col gap-1.5">
+                    <Label for="export-quality">
+                      质量 · {Math.round(quality() * 100)}%
+                    </Label>
+                    <input
+                      id="export-quality"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={quality()}
+                      disabled={!qualityEnabled()}
+                      onInput={(event) => setQuality(event.currentTarget.valueAsNumber)}
+                      class="w-full accent-[var(--primary)] disabled:opacity-50"
+                    />
+                    <Show when={!qualityEnabled()}>
+                      <p class="text-xs text-muted-foreground">仅 JPEG / WebP 有效</p>
+                    </Show>
+                  </div>
+
+                  <div class="flex justify-end gap-2">
+                    <DialogClose>取消</DialogClose>
+                    <Button disabled={exporting()} onClick={exportImage}>
+                      {exporting() ? "导出中…" : "导出"}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
             <Button variant="ghost" disabled={!image()} onClick={clear}>
               <TrashIcon class="size-4" />
               清除
@@ -243,11 +512,25 @@ function Editor() {
 
       <section
         aria-label="图片画布，可拖入图片"
-        class="relative flex min-h-[50vh] flex-1 items-center justify-center overflow-auto p-4 lg:min-h-0"
+        class="relative flex min-h-[50vh] flex-1 flex-col items-center justify-center overflow-auto p-4 lg:min-h-0"
         onDrop={onDrop}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
       >
+        <Show when={image()}>
+          <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 self-start rounded-[var(--control-radius)] border border-border bg-card/60 px-3 py-2 text-xs text-muted-foreground">
+            <span class="font-medium text-foreground">{fileName()}</span>
+            <span>
+              原始：{image()?.naturalWidth}×{image()?.naturalHeight}
+            </span>
+            <span>{sourceFormat()}</span>
+            <span>{formatSize(fileSize())}</span>
+            <Show when={sourceIcoSizes().length > 0}>
+              <span>包含尺寸：{sourceIcoSizes().join(", ")} px</span>
+            </Show>
+          </div>
+        </Show>
+
         <Show
           when={image()}
           fallback={
