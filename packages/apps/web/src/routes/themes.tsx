@@ -47,6 +47,8 @@ const styleTokens = [
   "--card-shadow",
   "--control-shadow",
   "--outline-border",
+  "--hover-tint",
+  "--hover-face",
   "--lift-x",
   "--lift-y",
   "--press-x",

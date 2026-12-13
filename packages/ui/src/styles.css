@@ -140,6 +140,17 @@
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --input-shadow: none;
   --surface-blur: 0px;
+  /* How a face answers the pointer, as a shade of itself rather than a
+     hand-picked second colour:
+       --hover-tint   solid fills (primary / secondary / destructive)
+       --hover-face   the white card face inside an outline button
+       --hover-ghost  the wash behind ghost controls
+     A style that already moves the face can zero --hover-tint so hover stays
+     one signal instead of two. */
+  --hover-shade: light-dark(black, white);
+  --hover-tint: 8%;
+  --hover-face: 6%;
+  --hover-ghost: var(--accent);
   --lift-x: 0px;
   --lift-y: -1px;
   --press-x: 0px;
@@ -361,6 +372,17 @@
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --input-shadow: none;
   --surface-blur: 0px;
+  /* How a face answers the pointer, as a shade of itself rather than a
+     hand-picked second colour:
+       --hover-tint   solid fills (primary / secondary / destructive)
+       --hover-face   the white card face inside an outline button
+       --hover-ghost  the wash behind ghost controls
+     A style that already moves the face can zero --hover-tint so hover stays
+     one signal instead of two. */
+  --hover-shade: light-dark(black, white);
+  --hover-tint: 8%;
+  --hover-face: 6%;
+  --hover-ghost: var(--accent);
   --lift-x: 0px;
   --lift-y: -1px;
   --press-x: 0px;
@@ -413,6 +435,12 @@
   --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
   --input-shadow: 2px 2px 0 0 var(--foreground);
   --surface-blur: 0px;
+  /* The face lifting off its plate already says "hover", so no fill changes
+     colour — including the white face inside an outline button. Ghost is the
+     exception: it has no plate to lift, so it takes a plain ink wash. */
+  --hover-tint: 0%;
+  --hover-face: 0%;
+  --hover-ghost: color-mix(in oklab, var(--foreground) 8%, transparent);
   /* The face travels these distances while the shadow offset grows or
      shrinks by the same amount, so the base never moves and only the
      exposed edge changes (5px on hover, 1px pressed). */
@@ -502,7 +530,31 @@
     --surface-shadow: var(--card-shadow);
   }
 
+  /* Hover feedback is a token decision, not a per-variant colour: the fill is
+     mixed with a shade of itself, so a bright palette such as Bilibili Toy
+     needs no hand-picked second yellow. `.tint-on-hover` reads --tint-base;
+     the other two know their own base. */
   @media (hover: hover) {
+    .tint-on-hover:hover {
+      background-color: color-mix(
+        in oklab,
+        var(--tint-base),
+        var(--hover-shade) var(--hover-tint)
+      );
+    }
+
+    .face-tint-on-hover:hover {
+      background-color: color-mix(
+        in oklab,
+        var(--card-fill),
+        var(--hover-shade) var(--hover-face)
+      );
+    }
+
+    .ghost-hover:hover {
+      background-color: var(--hover-ghost);
+    }
+
     .pressable.liftable:hover,
     .pressable-card.liftable-card:hover {
       top: var(--lift-y);

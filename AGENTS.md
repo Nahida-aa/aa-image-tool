@@ -63,6 +63,14 @@ bun run build
 - 只有带阴影的变体（default / secondary / outline / destructive）用
   `shadow-control` + `liftable`；ghost / link 无「下层板」，也就没有位移，
   否则文字会莫名其妙地平移。
+- 悬停变色是 token 而不是第二个色值：实心面用 `tint-on-hover`
+  （底色混入 `--hover-tint` 的 `--hover-shade`），白面 outline 用
+  `face-tint-on-hover`（`--hover-face`），ghost 用 `--hover-ghost`。
+  像 Neo-Brutalism 这种「面板抬起 + 缝隙变宽」已经足够表达悬停的风格，
+  把 `--hover-tint` / `--hover-face` 设为 0，避免两个信号打架。
+- 链接分三种，都是正常文字颜色，仅靠下划线与变色区分：
+  `link`（常驻下划线，悬停变 `--link`）、`text`（无下划线，悬停加下划线、
+  不变色）、`nav`（无下划线，悬停变 `--link`）。
 - ui-sdk 的 Button 有一条 `[aria-label]:has(> svg:only-child)` 规则，会把按钮
   压成正方形。只有纯图标按钮才写 `aria-label`；带文字的图标按钮不要写。
 - 悬停与按压遵循「面动、底不动」：`.liftable` 让面往左上抬（`--lift-x` /

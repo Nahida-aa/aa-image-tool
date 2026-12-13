@@ -219,14 +219,39 @@ function ButtonDemo() {
         </Button>
       </DemoRow>
 
-      <DemoRow label="链接" hint="a · 会跳转">
-        <Link href="#inputs">跳到输入区</Link>
-        <Link href="https://www.bilibili.com" target="_blank" rel="noreferrer">
-          新窗口打开
-        </Link>
-        <span class="text-xs text-muted-foreground">
-          上面那排的「Link 按钮」是 <code>button</code>，这里是可跳转的 <code>a</code>。
+      <DemoRow label="链接" hint="a · 三种语义">
+        <span class="flex flex-col gap-1.5 text-sm">
+          <span class="flex flex-wrap items-center gap-2">
+            <code class="text-xs text-muted-foreground">link</code>
+            <Link href="#inputs">正文里的行内链接</Link>
+            <span class="text-xs text-muted-foreground">常驻下划线，悬停变蓝</span>
+          </span>
+          <span class="flex flex-wrap items-center gap-2">
+            <code class="text-xs text-muted-foreground">text</code>
+            <Link href="#feedback" variant="text">
+              更像正文的链接
+            </Link>
+            <span class="text-xs text-muted-foreground">
+              平时无下划线，悬停才出现，颜色不变
+            </span>
+          </span>
+          <span class="flex flex-wrap items-center gap-2">
+            <code class="text-xs text-muted-foreground">nav</code>
+            <Link href="#data" variant="nav">
+              导航式链接
+            </Link>
+            <span class="text-xs text-muted-foreground">始终无下划线，悬停变蓝</span>
+          </span>
         </span>
+        <span class="w-full text-xs text-muted-foreground">
+          上面那排的「Link 按钮」是 <code>button</code>，这里的三种都是可跳转的
+          <code>a</code>。三种都不改字号、字重和颜色，只靠下划线与变色区分。
+        </span>
+        <p class="w-full max-w-xl text-sm leading-relaxed text-muted-foreground">
+          行内嵌入时它们仍然跟着段落排版：例如这段正文里插一个
+          <Link href="#data">行内链接</Link>
+          ，它会随文字一起换行，而不是撑成一个独立的块。
+        </p>
       </DemoRow>
     </div>
   );

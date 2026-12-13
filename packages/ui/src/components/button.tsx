@@ -17,19 +17,24 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
+        /* Solid faces keep their hue and only shift lightness on hover; the
+           shift is a token (% tint) so a bright palette such as Bilibili Toy
+           does not need a hand-picked second yellow. */
         default:
-          "bg-primary text-primary-foreground shadow-control hover:bg-primary/90 liftable",
+          "bg-primary text-primary-foreground shadow-control tint-on-hover [--tint-base:var(--primary)] liftable",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-control hover:bg-secondary/80 liftable",
+          "bg-secondary text-secondary-foreground shadow-control tint-on-hover [--tint-base:var(--secondary)] liftable",
         outline:
-          "border-[color:var(--outline-border)] bg-[var(--card-fill)] shadow-control hover:bg-accent hover:text-accent-foreground liftable",
+          "border-[color:var(--outline-border)] bg-[var(--card-fill)] shadow-control face-tint-on-hover liftable",
         /* No shadow, so no base plate: ghost and link stay flat and keep their
            glyphs in place while pressed. */
         ghost:
-          "border-transparent bg-transparent hover:bg-accent hover:text-accent-foreground [--press-x:0px] [--press-y:0px]",
+          "border-transparent bg-transparent ghost-hover [--press-x:0px] [--press-y:0px]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-control hover:bg-destructive/90 liftable",
-        link: "border-transparent bg-transparent text-[color:var(--link)] underline-offset-4 hover:underline [--press-x:0px] [--press-y:0px]",
+          "bg-destructive text-destructive-foreground shadow-control tint-on-hover [--tint-base:var(--destructive)] liftable",
+        /* Matches the `link` anchor treatment so a link-looking button and a
+           real link are indistinguishable at rest. */
+        link: "border-transparent bg-transparent text-inherit underline decoration-current underline-offset-[3px] hover:text-[color:var(--link)] [--press-x:0px] [--press-y:0px]",
       },
       size: {
         sm: "h-8 px-3 text-xs",
