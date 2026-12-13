@@ -26,7 +26,7 @@ import {
   TrashIcon,
 } from "@aa/ui";
 import { createFileRoute } from "@tanstack/solid-router";
-import { createEffect, createSignal, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, Show } from "solid-js";
 import {
   createIcoBlob,
   formatIcoSizes,
@@ -71,6 +71,90 @@ function clampPositive(value: number, fallback: number) {
   return Number.isFinite(value) && value > 0 ? Math.round(value) : fallback;
 }
 
+interface DrawParams {
+  img: HTMLImageElement;
+  target: HTMLCanvasElement;
+  width: number;
+  height: number;
+  dpr: number;
+  radians: number;
+  cornerRadius: number;
+  drawScale: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+// Rounded-rectangle clip with arcTo. Coordinates are in target (CSS) space,
+// before any translate/rotate/scale, so the corner follows the drawn bounds.
+function clipRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+) {
+  const r = Math.min(radius, w / 2, h / 2);
+  if (r <= 0) return;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+  ctx.clip();
+}
+
+function rotatedBounds(img: HTMLImageElement, radians: number) {
+  const cos = Math.abs(Math.cos(radians));
+  const sin = Math.abs(Math.sin(radians));
+  return {
+    width: img.naturalWidth * cos + img.naturalHeight * sin,
+    height: img.naturalWidth * sin + img.naturalHeight * cos,
+  };
+}
+
+function drawImageTo(params: DrawParams) {
+  const {
+    img,
+    target,
+    width,
+    height,
+    dpr,
+    radians,
+    cornerRadius,
+    drawScale,
+    offsetX,
+    offsetY,
+  } = params;
+  target.width = Math.max(1, Math.round(width * dpr));
+  target.height = Math.max(1, Math.round(height * dpr));
+  const ctx = target.getContext("2d");
+  if (!ctx) return;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const bounds = rotatedBounds(img, radians);
+  const destW = bounds.width * drawScale;
+  const destH = bounds.height * drawScale;
+  clipRoundedRect(
+    ctx,
+    width / 2 + offsetX - destW / 2,
+    height / 2 + offsetY - destH / 2,
+    destW,
+    destH,
+    cornerRadius * drawScale,
+  );
+
+  ctx.translate(width / 2 + offsetX, height / 2 + offsetY);
+  ctx.rotate(radians);
+  ctx.scale(drawScale, drawScale);
+  ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+}
+
 function Editor() {
   const [image, setImage] = createSignal<HTMLImageElement | null>(null);
   const [fileName, setFileName] = createSignal("");
@@ -80,6 +164,9 @@ function Editor() {
   const [scale, setScale] = createSignal(1);
   const [rotation, setRotation] = createSignal(0);
   const [cornerRadius, setCornerRadius] = createSignal(0);
+  const [pan, setPan] = createSignal({ x: 0, y: 0 });
+  const [resizeTick, setResizeTick] = createSignal(0);
+  const [canvasEl, setCanvasEl] = createSignal<HTMLCanvasElement | null>(null);
   const [dragging, setDragging] = createSignal(false);
 
   // Export dialog state. Dimensions default to the source image and are reset
@@ -93,7 +180,24 @@ function Editor() {
 
   let canvasRef: HTMLCanvasElement | undefined;
   let fileInputRef: HTMLInputElement | undefined;
+  let viewportBoxRef: HTMLDivElement | undefined;
   let objectUrl: string | undefined;
+
+  const currentViewport = () => ({
+    w: viewportBoxRef?.clientWidth ?? 0,
+    h: viewportBoxRef?.clientHeight ?? 0,
+  });
+
+  // No signals are read here, so this runs once after the DOM is in place.
+  createEffect(
+    () => viewportBoxRef,
+    (box) => {
+      if (!box) return;
+      const observer = new ResizeObserver(() => setResizeTick((value) => value + 1));
+      observer.observe(box);
+      onCleanup(() => observer.disconnect());
+    },
+  );
 
   function resetExport(img: HTMLImageElement | null = image()) {
     setExportWidth(img ? img.naturalWidth : 0);
@@ -121,6 +225,7 @@ function Editor() {
       setSourceFormat(isIco ? "image/x-icon" : file.type || "image/png");
       setScale(1);
       setRotation(0);
+      setPan({ x: 0, y: 0 });
       resetExport(img);
       if (isIco) {
         file
@@ -160,6 +265,7 @@ function Editor() {
     setScale(1);
     setRotation(0);
     setCornerRadius(0);
+    setPan({ x: 0, y: 0 });
   }
 
   function clear() {
@@ -184,20 +290,34 @@ function Editor() {
     URL.revokeObjectURL(url);
   }
 
-  function drawToCanvas(source: CanvasImageSource, options: ExportOptions) {
+  // Export from the full image, not the viewport: rotation and corner radius
+  // are applied to an offscreen canvas at the requested output resolution.
+  function renderForExport(img: HTMLImageElement, options: ExportOptions) {
     const canvas = document.createElement("canvas");
-    canvas.width = options.width;
-    canvas.height = options.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Canvas 2D context unavailable");
-    ctx.drawImage(source, 0, 0, options.width, options.height);
+    const radians = ((rotation() % 360) * Math.PI) / 180;
+    const bounds = rotatedBounds(img, radians);
+    const drawScale = Math.min(
+      options.width / bounds.width,
+      options.height / bounds.height,
+    );
+    drawImageTo({
+      img,
+      target: canvas,
+      width: options.width,
+      height: options.height,
+      dpr: 1,
+      radians,
+      cornerRadius: cornerRadius(),
+      drawScale,
+      offsetX: 0,
+      offsetY: 0,
+    });
     return canvas;
   }
 
   async function exportImage() {
-    const canvas = canvasRef;
     const img = image();
-    if (!canvas || !img || exporting()) return;
+    if (!img || exporting()) return;
 
     setExporting(true);
     try {
@@ -208,21 +328,20 @@ function Editor() {
         quality: Math.min(1, Math.max(0, quality())),
       };
       const suffix = cornerRadius() > 0 ? "-cropped" : "";
+      const output = renderForExport(img, options);
 
       if (options.format === "image/x-icon") {
         const targetSize = Math.min(options.width, options.height);
         const sizes = getIcoSizes(targetSize);
-        const source = drawToCanvas(canvas, options);
         const images = await Promise.all(
           sizes.map(async (size) => ({
             width: size,
             height: size,
-            data: await renderToPngData(source, size, size),
+            data: await renderToPngData(output, size, size),
           })),
         );
         download(await createIcoBlob(images), "ico", suffix);
       } else {
-        const output = drawToCanvas(canvas, options);
         const blob = await new Promise<Blob>((resolve, reject) => {
           output.toBlob(
             (result) =>
@@ -241,70 +360,108 @@ function Editor() {
     }
   }
 
+  const fitFor = (img: HTMLImageElement, angle: number, vp: { w: number; h: number }) => {
+    if (vp.w <= 0 || vp.h <= 0) return 0;
+    const bounds = rotatedBounds(img, ((angle % 360) * Math.PI) / 180);
+    return Math.min(vp.w / bounds.width, vp.h / bounds.height, 1);
+  };
+
   createEffect(
     () => ({
       img: image(),
-      scale: scale(),
-      rotation: rotation(),
+      zoom: scale(),
+      angle: rotation(),
       corner: cornerRadius(),
+      pan: pan(),
+      tick: resizeTick(),
+      canvas: canvasEl(),
     }),
-    ({ img, scale: zoom, rotation: angle, corner }) => {
-      const canvas = canvasRef;
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      const box = canvas.parentElement;
-      const maxWidth = box ? box.clientWidth : 800;
-      const maxHeight = box ? box.clientHeight : 600;
+    ({ img, zoom, angle, corner, pan: offset, canvas }) => {
+      const vp = currentViewport();
+      if (!canvas || vp.w <= 0 || vp.h <= 0) return;
+      const dpr = window.devicePixelRatio || 1;
       const radians = ((angle % 360) * Math.PI) / 180;
-      const cos = Math.abs(Math.cos(radians));
-      const sin = Math.abs(Math.sin(radians));
-      const baseWidth = img ? img.naturalWidth : 0;
-      const baseHeight = img ? img.naturalHeight : 0;
 
       if (!img) {
-        canvas.width = Math.max(1, maxWidth);
-        canvas.height = Math.max(1, maxHeight);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.width = Math.max(1, Math.round(vp.w * dpr));
+        canvas.height = Math.max(1, Math.round(vp.h * dpr));
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vp.w, vp.h);
+        }
         return;
       }
 
-      const rotatedWidth = baseWidth * cos + baseHeight * sin;
-      const rotatedHeight = baseWidth * sin + baseHeight * cos;
-      const fit = Math.min(maxWidth / rotatedWidth, maxHeight / rotatedHeight, 1);
-      const drawScale = fit * zoom;
-
-      const cssWidth = Math.max(1, Math.round(rotatedWidth * drawScale));
-      const cssHeight = Math.max(1, Math.round(rotatedHeight * drawScale));
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.round(cssWidth * dpr);
-      canvas.height = Math.round(cssHeight * dpr);
-      canvas.style.width = `${cssWidth}px`;
-      canvas.style.height = `${cssHeight}px`;
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cssWidth, cssHeight);
-
-      const radius = Math.min(corner, cssWidth / 2, cssHeight / 2);
-      if (radius > 0) {
-        ctx.beginPath();
-        ctx.moveTo(radius, 0);
-        ctx.lineTo(cssWidth - radius, 0);
-        ctx.arcTo(cssWidth, 0, cssWidth, radius, radius);
-        ctx.arcTo(cssWidth, cssHeight, cssWidth - radius, cssHeight, radius);
-        ctx.arcTo(0, cssHeight, 0, cssHeight - radius, radius);
-        ctx.arcTo(0, 0, radius, 0, radius);
-        ctx.closePath();
-        ctx.clip();
-      }
-
-      ctx.translate(cssWidth / 2, cssHeight / 2);
-      ctx.rotate(radians);
-      ctx.scale(drawScale, drawScale);
-      ctx.drawImage(img, -baseWidth / 2, -baseHeight / 2);
+      drawImageTo({
+        img,
+        target: canvas,
+        width: vp.w,
+        height: vp.h,
+        dpr,
+        radians,
+        cornerRadius: corner,
+        drawScale: fitFor(img, angle, vp) * zoom,
+        offsetX: offset.x,
+        offsetY: offset.y,
+      });
     },
   );
+
+  let panDrag: {
+    id: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null = null;
+
+  function onPointerDown(event: PointerEvent) {
+    if (!image()) return;
+    const current = pan();
+    panDrag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: current.x,
+      originY: current.y,
+    };
+    canvasRef?.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerMove(event: PointerEvent) {
+    if (!panDrag || panDrag.id !== event.pointerId) return;
+    setPan({
+      x: panDrag.originX + (event.clientX - panDrag.startX),
+      y: panDrag.originY + (event.clientY - panDrag.startY),
+    });
+  }
+
+  function onPointerUp(event: PointerEvent) {
+    if (panDrag?.id !== event.pointerId) return;
+    panDrag = null;
+    canvasRef?.releasePointerCapture(event.pointerId);
+  }
+
+  function onWheel(event: WheelEvent) {
+    const img = image();
+    const vp = currentViewport();
+    if (!img || !canvasRef || vp.w <= 0 || vp.h <= 0) return;
+    event.preventDefault();
+
+    const rect = canvasRef.getBoundingClientRect();
+    const cx = event.clientX - rect.left;
+    const cy = event.clientY - rect.top;
+    const currentZoom = scale();
+    const newZoom = clampScale(currentZoom * Math.exp(-event.deltaY * 0.0015));
+    const ratio = newZoom / currentZoom;
+    const prev = pan();
+    setPan({
+      x: cx - vp.w / 2 - (cx - vp.w / 2 - prev.x) * ratio,
+      y: cy - vp.h / 2 - (cy - vp.h / 2 - prev.y) * ratio,
+    });
+    setScale(newZoom);
+  }
 
   const scaleLabel = () => `${Math.round(scale() * 100)}%`;
   const rotationLabel = () => `${((rotation() % 360) + 360) % 360}°`;
@@ -534,7 +691,7 @@ function Editor() {
 
       <section
         aria-label="图片画布，可拖入图片"
-        class="relative flex min-h-[50vh] flex-1 flex-col items-center justify-center overflow-auto p-4 lg:min-h-0"
+        class="relative flex min-h-[50vh] flex-1 flex-col overflow-hidden p-4 lg:min-h-0"
         onDrop={onDrop}
         onDragOver={onDragOver}
         onDragLeave={onDragLeave}
@@ -553,37 +710,47 @@ function Editor() {
           </div>
         </Show>
 
-        <Show
-          when={image()}
-          fallback={
-            <div class="flex flex-col items-center gap-4 text-center">
-              <Card class="w-full max-w-sm">
-                <CardHeader>
-                  <CardTitle class="flex items-center gap-2">
-                    <ImageIcon class="size-5" />
-                    开始编辑
-                  </CardTitle>
-                  <CardDescription>选择一张图片，或直接拖放到这里。</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button
-                    variant="outline"
-                    onClick={() => fileInputRef?.click()}
-                    class="w-full"
-                  >
-                    <PlusIcon class="size-4" />
-                    选择图片
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          }
-        >
-          <canvas
-            ref={canvasRef}
-            class="max-w-full border border-border bg-[repeating-conic-gradient(#8882_0%_25%,transparent_0%_50%)] bg-[length:16px_16px] shadow-card"
-          />
-        </Show>
+        <div ref={viewportBoxRef} class="relative min-h-0 w-full flex-1">
+          <Show
+            when={image()}
+            fallback={
+              <div class="flex h-full flex-col items-center justify-center gap-4 text-center">
+                <Card class="w-full max-w-sm">
+                  <CardHeader>
+                    <CardTitle class="flex items-center gap-2">
+                      <ImageIcon class="size-5" />
+                      开始编辑
+                    </CardTitle>
+                    <CardDescription>选择一张图片，或直接拖放到这里。</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button
+                      variant="outline"
+                      onClick={() => fileInputRef?.click()}
+                      class="w-full"
+                    >
+                      <PlusIcon class="size-4" />
+                      选择图片
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            }
+          >
+            <canvas
+              ref={(el) => {
+                canvasRef = el;
+                setCanvasEl(el);
+              }}
+              class="absolute inset-0 size-full cursor-grab touch-none border border-border bg-[repeating-conic-gradient(#8882_0%_25%,transparent_0%_50%)] bg-[length:16px_16px] shadow-card active:cursor-grabbing"
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerCancel={onPointerUp}
+              onWheel={onWheel}
+            />
+          </Show>
+        </div>
 
         <Show when={dragging()}>
           <div class="pointer-events-none absolute inset-4 z-10 flex items-center justify-center rounded-[var(--card-radius)] border-2 border-dashed border-primary bg-primary/10 text-sm font-medium text-primary">
