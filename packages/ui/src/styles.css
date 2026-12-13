@@ -142,11 +142,13 @@
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   /* Editable surfaces (input / textarea / select) answer the pointer the other
      way round from cards and buttons: they are holes in the page, so a style
-     can press them in with an inset shadow instead of lifting them. */
+     can press them in with an inset shadow instead of lifting them. They take
+     the same border as every flat surface and the ring colour when focused —
+     focus only repaints that one border, so a focused field is the same size
+     as an idle one. */
   --field-shadow: none;
-  --field-focus-width: 3px;
-  --field-focus-color: color-mix(in oklab, var(--ring) 30%, transparent);
-  --field-focus-offset: 0px;
+  --field-border: var(--border);
+  --field-focus-border: var(--ring);
   --surface-blur: 0px;
   /* How a face answers the pointer, as a shade of itself rather than a
      hand-picked second colour:
@@ -379,9 +381,6 @@
   --control-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --card-shadow-pressed: 0 0 0 0 rgb(0 0 0 / 0);
   --field-shadow: none;
-  --field-focus-width: 3px;
-  --field-focus-color: color-mix(in oklab, var(--ring) 30%, transparent);
-  --field-focus-offset: 0px;
   --surface-blur: 0px;
   /* How a face answers the pointer, as a shade of itself rather than a
      hand-picked second colour:
@@ -444,16 +443,11 @@
   --card-shadow-hover: 7px 7px 0 0 var(--foreground);
   --control-shadow-pressed: 1px 1px 0 0 var(--foreground);
   --card-shadow-pressed: 3px 3px 0 0 var(--foreground);
-  /* A text field is a well: the border stays, and a band inside the top-left
-     edge — a darker shade of the page's own hue, so it is a shadow in light
-     mode and a crease in dark — makes it read as pressed into the paper.
-     Focus is the pixel double line: the border turns to the ring colour and a
-     second line is drawn 2px outside. */
-  --field-shadow: inset var(--border-width) var(--border-width) 0
-    oklch(from var(--background) calc(l - 0.16) c h);
-  --field-focus-width: 2px;
-  --field-focus-color: var(--ring);
-  --field-focus-offset: 2px;
+  /* A text field is a well: one ink border plus one muted band inside the
+     top-left edge, which is how a pressed-in box is drawn with hard pixels.
+     Focus repaints that same border in the ring colour; nothing is added
+     outside the box, so the field is exactly the same size when focused. */
+  --field-shadow: inset var(--border-width) var(--border-width) 0 var(--muted);
   --surface-blur: 0px;
   /* The face lifting off its plate already says "hover", so no fill changes
      colour — including the white face inside an outline button. Ghost is the

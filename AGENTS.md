@@ -73,10 +73,11 @@ bun run build
   像 Neo-Brutalism 这种「面板抬起 + 缝隙变宽」已经足够表达悬停的风格，
   把 `--hover-tint` / `--hover-face` 设为 0，避免两个信号打架。
 - 可编辑面（input / textarea / select trigger）是「凹槽」而不是「板」，三者共用
-  `components/field.ts` 的 `fieldStyles`：Style 用 `--field-shadow` 决定按进去
-  多深，用 `--field-focus-*` 画聚焦框。聚焦用 outline 而不是 ring，因为
-  ring-offset 的间隙是一种固定颜色，叠在卡片上会露出底色；outline 的间隙是
-  透明的，能直接看到当前所在的表面。
+  `components/field.ts` 的 `fieldStyles`：`--field-shadow` 决定按进去多深
+  （Neo-Brutalism 就是 `inset 2px 2px 0 var(--muted)`），`--field-border` /
+  `--field-focus-border` 给出静止与聚焦的描边色。聚焦只换那一根描边的颜色，
+  不画第二道线，也不画到盒子外面——`outline` / `ring` 都会让控件在聚焦瞬间
+  看起来变大，而它其实没有变大。
 - 链接分三种，都是正常文字颜色，仅靠下划线与变色区分：
   `link`（常驻下划线，悬停变 `--link`）、`text`（无下划线，悬停加下划线、
   不变色）、`nav`（无下划线，悬停变 `--link`）。
