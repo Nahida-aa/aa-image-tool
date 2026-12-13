@@ -18,6 +18,7 @@ export {
   ThemeSwitcher,
 } from "./switcher";
 export {
+  type ColorScheme,
   DEFAULT_FLAVOR,
   DEFAULT_MODE,
   DEFAULT_PALETTE,
@@ -35,6 +36,8 @@ export {
   type Mode,
   PALETTES,
   type Palette,
+  type PaletteColor,
+  type PaletteColorGroup,
   type PaletteSwatch,
   PERSONALITIES,
   type Personality,

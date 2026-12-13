@@ -10,6 +10,8 @@ import {
   Input,
   MODES,
   PALETTES,
+  type Palette,
+  type PaletteColor,
   PERSONALITIES,
   Progress,
   ProgressIndicator,
@@ -19,7 +21,7 @@ import {
   useTheme,
 } from "@aa/ui";
 import { createFileRoute } from "@tanstack/solid-router";
-import { For, Show } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 
 export const Route = createFileRoute("/themes")({
   component: ThemesPage,
@@ -254,6 +256,19 @@ function ThemesPage() {
 
       <section class="flex flex-col gap-4">
         <div class="flex flex-col gap-1">
+          <h2 class="text-xl font-semibold tracking-tight">Palette colors · 原始色板</h2>
+          <p class="max-w-3xl text-sm text-muted-foreground">
+            每个调色板自带的具名颜色。想把某个 token
+            换成同一调色板里的另一种颜色时，从这里取 Hex 抄进对应的{" "}
+            <code class="font-mono text-xs">light-dark()</code>{" "}
+            一侧；切换方案只改变参考色，不改当前主题。
+          </p>
+        </div>
+        <For each={PALETTES}>{(palette) => <PaletteColorsCard palette={palette} />}</For>
+      </section>
+
+      <section class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
           <h2 class="text-xl font-semibold tracking-tight">Style · 视觉语言</h2>
           <p class="text-sm text-muted-foreground">
             只控制圆角、边框、阴影和表面填充，不碰颜色与动效。
@@ -412,6 +427,121 @@ function ThemesPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function PaletteColorsCard(props: { palette: Palette }) {
+  const theme = useTheme();
+  const [picked, setPicked] = createSignal<string | null>(null);
+  const [copied, setCopied] = createSignal<string | null>(null);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  onCleanup(() => clearTimeout(timer));
+
+  const defaultScheme = () => {
+    const prefersDark =
+      theme.mode().id === "dark" ||
+      (theme.mode().id === "system" &&
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+    if (prefersDark) {
+      return (
+        props.palette.schemes.find((item) => item.id === theme.flavor().id) ??
+        props.palette.schemes.find((item) => item.mode === "dark") ??
+        props.palette.schemes[0]
+      );
+    }
+    return (
+      props.palette.schemes.find((item) => item.mode === "light") ??
+      props.palette.schemes[0]
+    );
+  };
+
+  const scheme = createMemo(
+    () => props.palette.schemes.find((item) => item.id === picked()) ?? defaultScheme(),
+  );
+
+  const copy = (color: PaletteColor) => {
+    const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+    if (!clipboard) return;
+    clipboard
+      .writeText(color.value)
+      .then(() => {
+        setCopied(`${props.palette.id}:${scheme().id}:${color.name}`);
+        clearTimeout(timer);
+        timer = setTimeout(() => setCopied(null), 1400);
+      })
+      .catch(() => {});
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <CardTitle>{props.palette.label}</CardTitle>
+            <CardDescription>{props.palette.blurb}</CardDescription>
+          </div>
+          <Badge variant="outline">{scheme().mode}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <For each={props.palette.schemes}>
+            {(item) => (
+              <Button
+                size="sm"
+                variant={scheme().id === item.id ? "default" : "outline"}
+                aria-pressed={scheme().id === item.id ? "true" : "false"}
+                onClick={() => setPicked(item.id)}
+              >
+                {item.label}
+              </Button>
+            )}
+          </For>
+          <span class="ml-1 self-center text-xs text-muted-foreground">
+            {scheme().groups.reduce((total, group) => total + group.colors.length, 0)} 色
+          </span>
+        </div>
+
+        <For each={scheme().groups}>
+          {(group) => (
+            <div class="flex flex-col gap-2">
+              <span class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {group.name}
+              </span>
+              <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <For each={group.colors}>
+                  {(color) => {
+                    const key = () => `${props.palette.id}:${scheme().id}:${color.name}`;
+                    return (
+                      <button
+                        type="button"
+                        title={`复制 ${color.value}`}
+                        onClick={() => copy(color)}
+                        class="flex items-center gap-2.5 rounded-[var(--control-radius)] border-[length:var(--border-width)] border-border bg-card px-2 py-1.5 text-left transition-colors duration-[var(--motion-fast)] hover:bg-accent/50"
+                      >
+                        <span
+                          class="size-8 shrink-0 rounded-[var(--control-radius)] border border-border"
+                          style={{ "background-color": color.value }}
+                        />
+                        <span class="flex min-w-0 flex-col leading-tight">
+                          <span class="truncate text-xs font-medium">{color.name}</span>
+                          <span class="truncate font-mono text-[0.7rem] text-muted-foreground">
+                            {copied() === key() ? "已复制" : color.value}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  }}
+                </For>
+              </div>
+            </div>
+          )}
+        </For>
+      </CardContent>
+    </Card>
   );
 }
 

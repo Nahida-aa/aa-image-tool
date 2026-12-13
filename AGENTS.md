@@ -54,12 +54,15 @@ bun run build
 | Mode        | `data-mode`        | `light` / `dark` / `system`（`color-scheme` + `light-dark()`）       |
 
 - `flavor`（`data-flavor`）是 Catppuccin 的内部选项，只影响深色模式。
+- 每个 Palette 的 `schemes` 登记该调色板真实的具名颜色（Catppuccin 每个风味
+  一套），`/themes` 的「Palette colors」直接读这份数据。换 token 取色时从里面挑，
+  不要临时发明 hex，也不要把别的调色板的颜色混进来。
 - 新增主题只改 `packages/ui/src/theme/themes.ts`（数据）和
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
   `--border-width` / `--card-shadow` / `--control-shadow-hover` /
   `--control-shadow-pressed` / `--surface-border` / `--field-shadow` /
-  `--field-focus-*` / `--link` / `--lift-x` /
+  `--field-border` / `--field-focus-border` / `--link` / `--lift-x` /
   `--lift-y` / `--press-x` / `--press-y` / `--motion-*` / `--press-scale` 等）。
 - 只有带阴影的变体（default / secondary / outline / destructive）用
   `shadow-control` + `liftable`；ghost / link 无「下层板」，也就没有位移，
