@@ -46,7 +46,7 @@ const styleTokens = [
   "--border-width",
   "--card-shadow",
   "--control-shadow",
-  "--outline-border",
+  "--surface-border",
   "--hover-tint",
   "--hover-face",
   "--lift-x",
@@ -163,7 +163,7 @@ function ThemesPage() {
               <button
                 type="button"
                 onClick={() => theme.applyCombo(combo)}
-                class="pressable-card liftable-card flex flex-col gap-3 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-border bg-[var(--card-fill)] p-4 text-left shadow-card hover:bg-accent/40"
+                class="pressable-card liftable-card flex flex-col gap-3 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-[var(--card-fill)] p-4 text-left shadow-card hover:bg-accent/40"
               >
                 <span class="flex items-center justify-between gap-2">
                   <span class="text-sm font-semibold">{combo.name}</span>
@@ -267,7 +267,7 @@ function ThemesPage() {
                   "transition-[background-color,transform] duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
                   theme.style().id === style.id
                     ? "border-ring bg-accent text-accent-foreground"
-                    : "border-border bg-[var(--card-fill)] hover:bg-accent/50",
+                    : "border-[color:var(--surface-border)] bg-[var(--card-fill)] hover:bg-accent/50",
                 )}
               >
                 <span
@@ -308,7 +308,7 @@ function ThemesPage() {
                   "shadow-card pressable-card liftable-card",
                   theme.personality().id === personality.id
                     ? "border-ring bg-accent text-accent-foreground"
-                    : "border-border bg-[var(--card-fill)] hover:bg-accent/50",
+                    : "border-[color:var(--surface-border)] bg-[var(--card-fill)] hover:bg-accent/50",
                 )}
               >
                 <span class="flex items-center justify-between gap-2">
@@ -370,7 +370,7 @@ function ThemesPage() {
             </div>
 
             <div class="grid gap-3 sm:grid-cols-2">
-              <div class="flex flex-col gap-2 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-border bg-[var(--card-fill)] p-4 shadow-card">
+              <div class="flex flex-col gap-2 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-[var(--card-fill)] p-4 shadow-card">
                 <span class="text-xs text-muted-foreground">Card surface</span>
                 <span class="text-lg font-semibold">Title and muted text</span>
                 <p class="text-sm text-muted-foreground">

@@ -129,7 +129,9 @@
   --control-radius: 0.375rem;
   --border-width: 1px;
   --control-border: transparent;
-  --outline-border: var(--input);
+  /* One edge decision for every raised surface: a card and an outline control
+     both sit on the page, so they share the same border colour. */
+  --surface-border: var(--input);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
@@ -319,7 +321,7 @@
   --border: light-dark(#ffd3e3, #343a4d);
   --input: light-dark(#ffc4da, #3d4459);
   --ring: light-dark(#fb7299, #ff85a8);
-  --link: light-dark(#0b6f92, #6ed6ff);
+  --link: light-dark(#00aeec, #4dd3ff);
 }
 
 /* Lemon yellow primary with sky and sakura accents: the toy-box palette that
@@ -348,7 +350,7 @@
   --border: light-dark(#e8dfc4, #34353d);
   --input: light-dark(#d7cbab, #3d3f49);
   --ring: light-dark(#b8860b, #ffd633);
-  --link: light-dark(#0b6f92, #8be3ff);
+  --link: light-dark(#00aeec, #6fdcff);
 }
 
 /* ------------------------------------------------------------------ */
@@ -361,7 +363,7 @@
   --control-radius: 0.375rem;
   --border-width: 1px;
   --control-border: transparent;
-  --outline-border: var(--input);
+  --surface-border: var(--input);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
@@ -397,7 +399,7 @@
   --control-radius: 0.875rem;
   --border-width: 1px;
   --control-border: transparent;
-  --outline-border: var(--input);
+  --surface-border: var(--input);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.35);
@@ -424,7 +426,7 @@
   --control-radius: 0px;
   --border-width: 2px;
   --control-border: var(--foreground);
-  --outline-border: var(--foreground);
+  --surface-border: var(--foreground);
   --card-fill: var(--card);
   --popover-fill: var(--popover);
   --control-shadow: 3px 3px 0 0 var(--foreground);
@@ -460,7 +462,7 @@
   --control-radius: 0.75rem;
   --border-width: 1px;
   --control-border: color-mix(in oklab, var(--foreground) 16%, transparent);
-  --outline-border: var(--input);
+  --surface-border: var(--input);
   --card-fill: color-mix(in oklab, var(--card) 72%, transparent);
   --popover-fill: color-mix(in oklab, var(--popover) 84%, transparent);
   --control-shadow: 0 6px 20px -10px rgb(0 0 0 / 0.4);

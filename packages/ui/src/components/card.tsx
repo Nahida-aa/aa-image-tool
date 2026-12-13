@@ -9,7 +9,7 @@ export function Card(props: DivProps) {
   return (
     <div
       class={cn(
-        "rounded-[var(--card-radius)] border-[length:var(--border-width)] bg-[var(--card-fill)] text-card-foreground shadow-card backdrop-blur-[var(--surface-blur)]",
+        "rounded-[var(--card-radius)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-[var(--card-fill)] text-card-foreground shadow-card backdrop-blur-[var(--surface-blur)]",
         props.class,
       )}
       {...rest}

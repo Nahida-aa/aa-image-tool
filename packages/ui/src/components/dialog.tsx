@@ -46,7 +46,7 @@ export function DialogContent(props: ComponentProps<typeof UiDialogContent>) {
     <UiDialogContent
       {...rest}
       class={cn(
-        "max-w-lg gap-4 rounded-[var(--card-radius)] border-[length:var(--border-width)] bg-[var(--popover-fill)] p-6 text-popover-foreground shadow-card backdrop-blur-[var(--surface-blur)]",
+        "max-w-lg gap-4 rounded-[var(--card-radius)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-[var(--popover-fill)] p-6 text-popover-foreground shadow-card backdrop-blur-[var(--surface-blur)]",
         "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
         "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
         "transition-[scale,opacity] duration-[var(--motion-base)] ease-[var(--motion-ease)]",

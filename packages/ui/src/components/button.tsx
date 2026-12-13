@@ -25,7 +25,7 @@ export const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground shadow-control tint-on-hover [--tint-base:var(--secondary)] liftable",
         outline:
-          "border-[color:var(--outline-border)] bg-[var(--card-fill)] shadow-control face-tint-on-hover liftable",
+          "border-[color:var(--surface-border)] bg-[var(--card-fill)] shadow-control face-tint-on-hover liftable",
         /* No shadow, so no base plate: ghost and link stay flat and keep their
            glyphs in place while pressed. */
         ghost:

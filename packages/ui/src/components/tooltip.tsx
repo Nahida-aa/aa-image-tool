@@ -19,7 +19,7 @@ export function TooltipContent(props: ComponentProps<typeof UiTooltipContent>) {
     <UiTooltipContent
       {...rest}
       class={cn(
-        "z-50 rounded-[var(--control-radius)] border-[length:var(--border-width)] bg-[var(--popover-fill)] px-2.5 py-1.5 text-xs text-popover-foreground shadow-control backdrop-blur-[var(--surface-blur)]",
+        "z-50 rounded-[var(--control-radius)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-[var(--popover-fill)] px-2.5 py-1.5 text-xs text-popover-foreground shadow-control backdrop-blur-[var(--surface-blur)]",
         "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
         "transition-opacity duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
         props.class,

@@ -58,11 +58,14 @@ bun run build
   `packages/ui/src/styles.css`（token 覆盖），组件不出现具体主题判断。
 - 组件只用语义 token（颜色 + `--card-radius` / `--control-radius` /
   `--border-width` / `--card-shadow` / `--control-shadow-hover` /
-  `--control-shadow-pressed` / `--outline-border` / `--link` / `--lift-x` /
+  `--control-shadow-pressed` / `--surface-border` / `--link` / `--lift-x` /
   `--lift-y` / `--press-x` / `--press-y` / `--motion-*` / `--press-scale` 等）。
 - 只有带阴影的变体（default / secondary / outline / destructive）用
   `shadow-control` + `liftable`；ghost / link 无「下层板」，也就没有位移，
   否则文字会莫名其妙地平移。
+- 所有浮在页面上的「面」共用 `--surface-border`：卡片、outline 按钮、
+  对话框、弹层、提示框。它们平放在同一层背景上，描边自然应该一样；
+  `--border` 留给卡片内部的分隔线与色块，避免整页都变成重描边。
 - 悬停变色是 token 而不是第二个色值：实心面用 `tint-on-hover`
   （底色混入 `--hover-tint` 的 `--hover-shade`），白面 outline 用
   `face-tint-on-hover`（`--hover-face`），ghost 用 `--hover-ghost`。
@@ -83,7 +86,7 @@ bun run build
   主线程绘制，两者可能差一帧，硬边就会抖；布局和绘制在同一帧解析。
 - 阴影必须始终是 Tailwind 的 5 层结构（4 个 ring 槽 + 表面阴影）。用 1 层
   值覆盖 5 层值会让 Chrome 把第 N 层和第 N 层交叉淡入淡出，看起来像闪烁。
-- Style 决定几何（位移、阴影偏移、`--outline-border`），Palette 提供颜色
+- Style 决定几何（位移、阴影偏移、`--surface-border`），Palette 提供颜色
   （含 `--link`），Personality 决定时长、缓动与 `--press-scale`；硬阴影风格用
   `--press-scale-style: 0` 关掉缩放。
 - 首屏脚本在 `packages/apps/web/index.html`，键名与

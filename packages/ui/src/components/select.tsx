@@ -48,7 +48,7 @@ export function SelectContent(props: ComponentProps<typeof UiSelectContent>) {
       {...rest}
       class={cn(
         "z-50 max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto overscroll-contain",
-        "rounded-[var(--card-radius)] border-[length:var(--border-width)] bg-[var(--popover-fill)] p-1 text-popover-foreground shadow-card backdrop-blur-[var(--surface-blur)]",
+        "rounded-[var(--card-radius)] border-[length:var(--border-width)] border-[color:var(--surface-border)] bg-[var(--popover-fill)] p-1 text-popover-foreground shadow-card backdrop-blur-[var(--surface-blur)]",
         "data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
         "data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
         "transition-[scale,opacity] duration-[var(--motion-fast)] ease-[var(--motion-ease)]",
