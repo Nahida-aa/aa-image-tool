@@ -581,7 +581,7 @@ function Editor() {
         >
           <canvas
             ref={canvasRef}
-            class="max-w-full rounded-[var(--card-radius)] border border-border bg-[repeating-conic-gradient(#8882_0%_25%,transparent_0%_50%)] bg-[length:16px_16px] shadow-card"
+            class="max-w-full border border-border bg-[repeating-conic-gradient(#8882_0%_25%,transparent_0%_50%)] bg-[length:16px_16px] shadow-card"
           />
         </Show>
 
