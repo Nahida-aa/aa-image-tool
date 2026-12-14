@@ -1,4 +1,16 @@
-import { ImageIcon, ThemePanel } from "@aa/ui";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  ImageIcon,
+  SettingsIcon,
+  ThemeSwitcher,
+  useTheme,
+} from "@aa/ui";
 import { createRootRoute, Outlet } from "@tanstack/solid-router";
 
 export const Route = createRootRoute({
@@ -7,6 +19,7 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const theme = useTheme();
   return (
     <div class="flex min-h-dvh flex-col bg-background text-foreground">
       <header class="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/60 px-4 backdrop-blur-xl">
@@ -18,7 +31,31 @@ function RootComponent() {
           <span class="text-xs text-muted-foreground">图片编辑器</span>
         </div>
         <div class="ml-auto flex items-center gap-2">
-          <ThemePanel />
+          <Dialog>
+            <DialogTrigger aria-label="设置" class="size-9 justify-center px-0">
+              <SettingsIcon class="size-4 text-muted-foreground" />
+            </DialogTrigger>
+            <DialogBackdrop />
+            <DialogContent class="w-[min(56rem,calc(100vw-2rem))] max-w-none gap-5 overflow-hidden p-5 sm:p-6">
+              <div class="flex flex-col gap-1.5">
+                <DialogTitle>设置</DialogTitle>
+                <DialogDescription>
+                  Palette（颜色）、Style（形态）、Personality（性格）与 Mode（明暗）
+                  互相独立，可以任意组合。
+                </DialogDescription>
+              </div>
+              <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+                <ThemeSwitcher />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate text-xs text-muted-foreground">
+                  {theme.palette().label} · {theme.style().label} ·{" "}
+                  {theme.personality().label} · {theme.mode().label}
+                </span>
+                <DialogClose class="shrink-0">完成</DialogClose>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </header>
       <div class="min-h-0 flex-1">
