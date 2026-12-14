@@ -11,7 +11,6 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
   ImageIcon,
   Input,
   Label,
@@ -26,7 +25,8 @@ import {
   TrashIcon,
 } from "@aa/ui";
 import { createFileRoute } from "@tanstack/solid-router";
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, Show, untrack } from "solid-js";
+import { exportRequested, importRequested, setHasImage } from "../lib/editor-actions";
 import {
   createIcoBlob,
   formatIcoSizes,
@@ -196,6 +196,24 @@ function Editor() {
       const observer = new ResizeObserver(() => setResizeTick((value) => value + 1));
       observer.observe(box);
       onCleanup(() => observer.disconnect());
+    },
+  );
+
+  // The header's icon buttons request these actions through the shared module.
+  createEffect(
+    () => importRequested(),
+    () => fileInputRef?.click(),
+  );
+  createEffect(
+    () => exportRequested(),
+    () => {
+      if (untrack(image)) setExportOpen(true);
+    },
+  );
+  createEffect(
+    () => image(),
+    (img) => {
+      setHasImage(img !== null);
     },
   );
 
@@ -489,14 +507,6 @@ function Editor() {
               class="hidden"
               onChange={onFileChange}
             />
-            <Button
-              variant="outline"
-              onClick={() => fileInputRef?.click()}
-              class="justify-start"
-            >
-              <PlusIcon class="size-4" />
-              选择图片
-            </Button>
             <Show when={image()}>
               <p class="truncate text-xs text-muted-foreground" title={fileName()}>
                 {fileName()}
@@ -573,119 +583,106 @@ function Editor() {
             </div>
           </div>
 
-          <div class="flex flex-col gap-2">
-            <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              导出
-            </p>
-            <Dialog open={exportOpen()} onOpenChange={setExportOpen}>
-              <DialogTrigger
-                disabled={!image()}
-                class="w-full justify-center disabled:pointer-events-none disabled:opacity-50"
-              >
-                导出
-              </DialogTrigger>
-              <DialogBackdrop />
-              <DialogContent>
-                <DialogTitle>导出图片</DialogTitle>
-                <DialogDescription>
-                  设置输出尺寸、格式与压缩比；缩放、旋转与圆角已在画布上生效。
-                </DialogDescription>
-                <div class="flex flex-col gap-4">
-                  <div class="grid grid-cols-2 gap-3">
-                    <div class="flex flex-col gap-1.5">
-                      <Label for="export-width">宽度 (px)</Label>
-                      <Input
-                        id="export-width"
-                        type="number"
-                        min={1}
-                        defaultValue={String(exportWidth())}
-                        onValueChange={(next) =>
-                          setExportWidth(Number.isFinite(Number(next)) ? Number(next) : 0)
-                        }
-                      />
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                      <Label for="export-height">高度 (px)</Label>
-                      <Input
-                        id="export-height"
-                        type="number"
-                        min={1}
-                        defaultValue={String(exportHeight())}
-                        onValueChange={(next) =>
-                          setExportHeight(
-                            Number.isFinite(Number(next)) ? Number(next) : 0,
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-
+          <Dialog open={exportOpen()} onOpenChange={setExportOpen}>
+            <DialogBackdrop />
+            <DialogContent>
+              <DialogTitle>导出图片</DialogTitle>
+              <DialogDescription>
+                设置输出尺寸、格式与压缩比；缩放、旋转与圆角已在画布上生效。
+              </DialogDescription>
+              <div class="flex flex-col gap-4">
+                <div class="grid grid-cols-2 gap-3">
                   <div class="flex flex-col gap-1.5">
-                    <Label>格式</Label>
-                    <Select
-                      value={exportFormat()}
-                      onValueChange={(value) => {
-                        if (value) setExportFormat(value as ExportFormat);
-                      }}
-                    >
-                      <SelectTrigger aria-label="导出格式">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="image/png">PNG</SelectItem>
-                        <SelectItem value="image/jpeg">JPEG</SelectItem>
-                        <SelectItem value="image/webp">WebP</SelectItem>
-                        <SelectItem value="image/x-icon">ICO（多尺寸）</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <Show when={exportFormat() === "image/x-icon"}>
-                      <p class="text-xs text-muted-foreground">
-                        将包含尺寸：{icoDimensionsLabel()} px
-                      </p>
-                    </Show>
-                  </div>
-
-                  <div class="flex flex-col gap-1.5">
-                    <Label for="export-quality">
-                      压缩比 · {Math.round(quality() * 100)}%
-                    </Label>
-                    <input
-                      id="export-quality"
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={quality()}
-                      disabled={!qualityEnabled()}
-                      onInput={(event) => setQuality(event.currentTarget.valueAsNumber)}
-                      class="w-full accent-[var(--primary)] disabled:opacity-50"
-                    />
-                    <Show
-                      when={qualityEnabled()}
-                      fallback={
-                        <p class="text-xs text-muted-foreground">仅 JPEG / WebP 有效</p>
+                    <Label for="export-width">宽度 (px)</Label>
+                    <Input
+                      id="export-width"
+                      type="number"
+                      min={1}
+                      defaultValue={String(exportWidth())}
+                      onValueChange={(next) =>
+                        setExportWidth(Number.isFinite(Number(next)) ? Number(next) : 0)
                       }
-                    >
-                      <p class="text-xs text-muted-foreground">
-                        越高画质越好、文件越大；1 为最高质量。
-                      </p>
-                    </Show>
+                    />
                   </div>
-
-                  <div class="flex justify-end gap-2">
-                    <DialogClose>取消</DialogClose>
-                    <Button disabled={exporting()} onClick={exportImage}>
-                      {exporting() ? "导出中…" : "导出"}
-                    </Button>
+                  <div class="flex flex-col gap-1.5">
+                    <Label for="export-height">高度 (px)</Label>
+                    <Input
+                      id="export-height"
+                      type="number"
+                      min={1}
+                      defaultValue={String(exportHeight())}
+                      onValueChange={(next) =>
+                        setExportHeight(Number.isFinite(Number(next)) ? Number(next) : 0)
+                      }
+                    />
                   </div>
                 </div>
-              </DialogContent>
-            </Dialog>
-            <Button variant="ghost" disabled={!image()} onClick={clear}>
-              <TrashIcon class="size-4" />
-              清除
-            </Button>
-          </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <Label>格式</Label>
+                  <Select
+                    value={exportFormat()}
+                    onValueChange={(value) => {
+                      if (value) setExportFormat(value as ExportFormat);
+                    }}
+                  >
+                    <SelectTrigger aria-label="导出格式">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="image/png">PNG</SelectItem>
+                      <SelectItem value="image/jpeg">JPEG</SelectItem>
+                      <SelectItem value="image/webp">WebP</SelectItem>
+                      <SelectItem value="image/x-icon">ICO（多尺寸）</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Show when={exportFormat() === "image/x-icon"}>
+                    <p class="text-xs text-muted-foreground">
+                      将包含尺寸：{icoDimensionsLabel()} px
+                    </p>
+                  </Show>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <Label for="export-quality">
+                    压缩比 · {Math.round(quality() * 100)}%
+                  </Label>
+                  <input
+                    id="export-quality"
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={quality()}
+                    disabled={!qualityEnabled()}
+                    onInput={(event) => setQuality(event.currentTarget.valueAsNumber)}
+                    class="w-full accent-[var(--primary)] disabled:opacity-50"
+                  />
+                  <Show
+                    when={qualityEnabled()}
+                    fallback={
+                      <p class="text-xs text-muted-foreground">仅 JPEG / WebP 有效</p>
+                    }
+                  >
+                    <p class="text-xs text-muted-foreground">
+                      越高画质越好、文件越大；1 为最高质量。
+                    </p>
+                  </Show>
+                </div>
+
+                <div class="flex justify-end gap-2">
+                  <DialogClose>取消</DialogClose>
+                  <Button disabled={exporting()} onClick={exportImage}>
+                    {exporting() ? "导出中…" : "导出"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <Button variant="ghost" disabled={!image()} onClick={clear}>
+            <TrashIcon class="size-4" />
+            清除
+          </Button>
         </div>
       </aside>
 

@@ -1,17 +1,21 @@
 import {
+  Button,
   Dialog,
   DialogBackdrop,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
+  DownloadIcon,
   ImageIcon,
   SettingsIcon,
   ThemeSwitcher,
+  UploadIcon,
   useTheme,
 } from "@aa/ui";
 import { createRootRoute, Outlet } from "@tanstack/solid-router";
+import { createSignal } from "solid-js";
+import { hasImage, setExportRequested, setImportRequested } from "../lib/editor-actions";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -20,6 +24,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   const theme = useTheme();
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
   return (
     <div class="flex min-h-dvh flex-col bg-background text-foreground">
       <header class="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card/60 px-4 backdrop-blur-xl">
@@ -31,10 +36,32 @@ function RootComponent() {
           <span class="text-xs text-muted-foreground">图片编辑器</span>
         </div>
         <div class="ml-auto flex items-center gap-2">
-          <Dialog>
-            <DialogTrigger aria-label="设置" class="size-9 justify-center px-0">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="导入图片"
+            onClick={() => setImportRequested((value) => value + 1)}
+          >
+            <UploadIcon class="size-4 text-muted-foreground" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="导出图片"
+            disabled={!hasImage()}
+            onClick={() => setExportRequested((value) => value + 1)}
+          >
+            <DownloadIcon class="size-4 text-muted-foreground" />
+          </Button>
+          <Dialog open={settingsOpen()} onOpenChange={setSettingsOpen}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="设置"
+              onClick={() => setSettingsOpen(true)}
+            >
               <SettingsIcon class="size-4 text-muted-foreground" />
-            </DialogTrigger>
+            </Button>
             <DialogBackdrop />
             <DialogContent class="w-[min(56rem,calc(100vw-2rem))] max-w-none gap-5 overflow-hidden p-5 sm:p-6">
               <div class="flex flex-col gap-1.5">
