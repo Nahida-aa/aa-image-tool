@@ -8,9 +8,9 @@ import {
   DialogTitle,
   DownloadIcon,
   ImageIcon,
+  PlusIcon,
   SettingsIcon,
   ThemeSwitcher,
-  UploadIcon,
   useTheme,
 } from "@aa/ui";
 import { createRootRoute, Outlet } from "@tanstack/solid-router";
@@ -42,7 +42,7 @@ function RootComponent() {
             aria-label="导入图片"
             onClick={() => setImportRequested((value) => value + 1)}
           >
-            <UploadIcon class="size-4 text-muted-foreground" />
+            <PlusIcon class="size-4 text-muted-foreground" />
           </Button>
           <Button
             variant="ghost"
